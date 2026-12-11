@@ -7,19 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#eeede9">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/brand.css">
 <style>
-/* Tier 3 Utilitarian · Deep Research · answer-first compact hero · verdict -> gap -> 4 camps table -> 5-layer architecture diagram -> accuracy SVG chart & 4 engineering challenges -> dual-loop flywheel & roadmap/selection tables -> quote -> sources · Space Grotesk + Noto Sans SC + JetBrains Mono · Crisp Gallery White (#FFFFFF) + Cobalt (#1D4ED8/#1E3A8A) + Teal (#0F766E/#115E59) · 0px image radius · single emphasis metric strip · 5-layer ontology diagram centerpiece · paired dumbbell SVG chart */
 
 :root {
-  --paper: #FFFFFF;
-  --ink: #0F172A;
-  --ink2: #334155;
-  --mute: #475569;
-  --hair: #CBD5E1;
-  --accent: #1D4ED8;
-  --accent-text: #1E3A8A;
-  --accent-2: #0F766E;
-  --accent-2-text: #115E59;
+  --paper: #f8f7f4;
+  --ink: var(--brand-ink);
+  --ink2: #48453f;
+  --mute: var(--brand-muted);
+  --hair: var(--brand-line);
+  --accent: var(--brand-orange);
+  --accent-text: var(--brand-link);
+  --accent-2: #80543d;
+  --accent-2-text: #6c442c;
 }
 
 *, *::before, *::after {
@@ -74,7 +76,7 @@ a:hover {
 
 h1 {
   margin: 0 0 20px;
-  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-family: var(--brand-font);
   font-size: clamp(36px, 4.2vw, 52px);
   line-height: 1.18;
   letter-spacing: -0.025em;
@@ -135,7 +137,7 @@ h1 {
 
 .metric-val {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 36px;
+  font-size: clamp(22px, 2.3vw, 36px);
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -157,7 +159,7 @@ h1 {
 
 h2 {
   margin: 0 0 20px;
-  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-family: var(--brand-font);
   font-size: clamp(24px, 2.5vw, 31px);
   line-height: 1.28;
   letter-spacing: -0.02em;
@@ -168,7 +170,7 @@ h2 {
 
 h3 {
   margin: 0 0 10px;
-  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-family: var(--brand-font);
   font-size: 18px;
   line-height: 1.38;
   font-weight: 600;
@@ -243,7 +245,7 @@ figure {
 }
 
 .fig-title {
-  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-family: var(--brand-font);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.4;
@@ -354,17 +356,17 @@ tbody td:first-child {
 .full-band {
   margin: 68px calc(-1 * clamp(24px, 10.4vw, 112px)) 0;
   padding: 52px clamp(24px, 10.4vw, 112px);
-  background: #0F172A;
-  color: #F8FAFC;
+  background: var(--brand-ink);
+  color: #faf7f1;
 }
 
 .full-band h2 {
-  color: #F8FAFC;
+  color: #faf7f1;
   margin-bottom: 24px;
 }
 
 .full-band p {
-  color: #CBD5E1;
+  color: var(--brand-line);
 }
 
 .full-band .band-grid {
@@ -374,18 +376,18 @@ tbody td:first-child {
 }
 
 .full-band .band-col {
-  border-top: 1px solid #334155;
+  border-top: 1px solid #48453f;
   padding-top: 16px;
 }
 
 .full-band h3 {
-  color: #93C5FD;
+  color: #ffae85;
   font-size: 17px;
   margin-bottom: 8px;
 }
 
 .full-band a {
-  color: #93C5FD;
+  color: #ffae85;
 }
 
 /* Pull Quote */
@@ -400,7 +402,7 @@ tbody td:first-child {
 
 .pull-quote blockquote {
   margin: 0 0 14px;
-  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-family: var(--brand-font);
   font-size: clamp(22px, 2.4vw, 28px);
   line-height: 1.45;
   font-weight: 600;
@@ -436,13 +438,32 @@ tbody td:first-child {
     grid-template-columns: 1fr;
   }
 }
+@media (max-width: 520px) {
+  .page { padding: 40px 22px 64px; }
+  .full-band { margin-inline: -22px; padding-inline: 22px; }
+  .hero-metrics { grid-template-columns: 1fr; }
+}
+.hero > .article-meta { margin-bottom: 22px; }
 </style>
 </head>
 <body>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-logo" href="/" aria-label="Redig 首页"><img src="/assets/redig-wordmark.webp" width="310" height="128" alt="Redig"></a>
+      <a class="site-nav" href="/#articles">文章目录</a>
+    </div>
+  </header>
 <main class="page">
 
   <!-- HERO: Answer-First Compact Utilitarian Opening -->
   <header class="hero">
+    <div class="article-meta">
+      <time datetime="2026-12-11" aria-label="发布日期 2026年12月11日">2026.12.11</time>
+      <ul class="tags" aria-label="文章标签">
+        <li lang="en">AI Agent</li>
+        <li lang="en">Gemini</li>
+      </ul>
+    </div>
     <h1>语义层的范式跃迁：从指标口径到面向 Agent 的统一企业上下文层</h1>
     <p class="deck">传统 BI 语义层只解决了“指标怎么算”，却看不见藏在 Git 代码里的业务逻辑、散落在聊天记录和文档里的隐性规则，也无法安全地向业务系统写回动作。本文基于 2025—2026 年业界主流实践，拆解多源统一语义层的设计思路与分阶段实现路径。</p>
 
@@ -583,58 +604,58 @@ tbody td:first-child {
       <svg viewBox="0 0 680 370" width="100%" role="img" aria-label="引入语义与上下文层前后的基准准确率对比哑铃图">
         <defs>
           <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 8 5 L 0 9 z" fill="#1D4ED8"/>
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--brand-orange)"/>
           </marker>
           <marker id="arrow-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 8 5 L 0 9 z" fill="#0F766E"/>
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#80543d"/>
           </marker>
         </defs>
 
         <!-- Legend -->
-        <circle cx="236" cy="24" r="5" fill="#94A3B8"/>
-        <text x="248" y="29" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#475569">基线（无语义层 / 传统记忆）</text>
-        <circle cx="446" cy="24" r="6" fill="#1D4ED8"/>
-        <text x="458" y="29" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#0F172A">引入受治理语义 / 时序图谱后</text>
+        <circle cx="236" cy="24" r="5" fill="#938f84"/>
+        <text x="248" y="29" font-family="Noto Sans SC, sans-serif" font-size="13" fill="var(--brand-muted)">基线（无语义层 / 传统记忆）</text>
+        <circle cx="446" cy="24" r="6" fill="var(--brand-orange)"/>
+        <text x="458" y="29" font-family="Noto Sans SC, sans-serif" font-size="13" fill="var(--brand-ink)">引入受治理语义 / 时序图谱后</text>
 
         <!-- Vertical Gridlines: x from 230 (40%) to 590 (100%) => 6px per 1% -->
-        <line x1="230" y1="54" x2="230" y2="310" stroke="#CBD5E1" stroke-width="1"/>
-        <line x1="350" y1="54" x2="350" y2="310" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
-        <line x1="470" y1="54" x2="470" y2="310" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
-        <line x1="590" y1="54" x2="590" y2="310" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="230" y1="54" x2="230" y2="310" stroke="var(--brand-line)" stroke-width="1"/>
+        <line x1="350" y1="54" x2="350" y2="310" stroke="#dedbd2" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="470" y1="54" x2="470" y2="310" stroke="#dedbd2" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="590" y1="54" x2="590" y2="310" stroke="#dedbd2" stroke-width="1" stroke-dasharray="3,3"/>
 
         <!-- X-axis ticks -->
-        <text x="230" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">40%</text>
-        <text x="350" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">60%</text>
-        <text x="470" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">80%</text>
-        <text x="590" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">100%</text>
-        <text x="410" y="356" text-anchor="middle" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#475569">评测任务准确率（%）</text>
+        <text x="230" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--brand-muted)">40%</text>
+        <text x="350" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--brand-muted)">60%</text>
+        <text x="470" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--brand-muted)">80%</text>
+        <text x="590" y="332" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--brand-muted)">100%</text>
+        <text x="410" y="356" text-anchor="middle" font-family="Noto Sans SC, sans-serif" font-size="13" fill="var(--brand-muted)">评测任务准确率（%）</text>
 
         <!-- Row 1: Snowflake (47% -> 83%) x1=230+7*6=272, x2=230+43*6=488 -->
-        <text x="214" y="100" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Snowflake 语义上下文层</text>
-        <text x="214" y="119" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="12.5" fill="#475569">厂商内部基准（2026）</text>
-        <line x1="278" y1="104" x2="478" y2="104" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrow-blue)"/>
-        <circle cx="272" cy="104" r="6" fill="#94A3B8"/>
-        <circle cx="488" cy="104" r="7" fill="#1D4ED8"/>
-        <text x="272" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">47%</text>
-        <text x="502" y="109" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">83% (+36pp)</text>
+        <text x="214" y="100" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--brand-ink)">Snowflake 语义上下文层</text>
+        <text x="214" y="119" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="12.5" fill="var(--brand-muted)">厂商内部基准（2026）</text>
+        <line x1="278" y1="104" x2="478" y2="104" stroke="var(--brand-orange)" stroke-width="3" marker-end="url(#arrow-blue)"/>
+        <circle cx="272" cy="104" r="6" fill="#938f84"/>
+        <circle cx="488" cy="104" r="7" fill="var(--brand-orange)"/>
+        <text x="272" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--brand-muted)">47%</text>
+        <text x="502" y="109" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="var(--brand-link)">83% (+36pp)</text>
 
         <!-- Row 2: Databricks (52% -> 84.5%) x1=230+12*6=302, x2=230+44.5*6=497 -->
-        <text x="214" y="186" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Databricks 统一上下文层</text>
-        <text x="214" y="205" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="12.5" fill="#475569">厂商内部基准（2026）</text>
-        <line x1="308" y1="190" x2="487" y2="190" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrow-blue)"/>
-        <circle cx="302" cy="190" r="6" fill="#94A3B8"/>
-        <circle cx="497" cy="190" r="7" fill="#1D4ED8"/>
-        <text x="302" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">52%</text>
-        <text x="511" y="195" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">84.5% (+32.5pp)</text>
+        <text x="214" y="186" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--brand-ink)">Databricks 统一上下文层</text>
+        <text x="214" y="205" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="12.5" fill="var(--brand-muted)">厂商内部基准（2026）</text>
+        <line x1="308" y1="190" x2="487" y2="190" stroke="var(--brand-orange)" stroke-width="3" marker-end="url(#arrow-blue)"/>
+        <circle cx="302" cy="190" r="6" fill="#938f84"/>
+        <circle cx="497" cy="190" r="7" fill="var(--brand-orange)"/>
+        <text x="302" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--brand-muted)">52%</text>
+        <text x="511" y="195" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="var(--brand-link)">84.5% (+32.5pp)</text>
 
         <!-- Row 3: Zep Graphiti vs MemGPT (93.4% -> 94.8%) x1=230+53.4*6=550.4, x2=230+54.8*6=558.8 -->
-        <text x="214" y="272" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Zep Graphiti 时序图谱</text>
-        <text x="214" y="291" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="12.5" fill="#475569">DMR 记忆检索基准（对比 MemGPT）</text>
-        <line x1="550" y1="276" x2="559" y2="276" stroke="#0F766E" stroke-width="3"/>
-        <circle cx="550" cy="276" r="5.5" fill="#94A3B8"/>
-        <circle cx="559" cy="276" r="7" fill="#0F766E"/>
-        <text x="538" y="281" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">93.4%</text>
-        <text x="572" y="281" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#115E59">94.8%</text>
+        <text x="214" y="272" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--brand-ink)">Zep Graphiti 时序图谱</text>
+        <text x="214" y="291" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="12.5" fill="var(--brand-muted)">DMR 记忆检索基准（对比 MemGPT）</text>
+        <line x1="550" y1="276" x2="559" y2="276" stroke="#80543d" stroke-width="3"/>
+        <circle cx="550" cy="276" r="5.5" fill="#938f84"/>
+        <circle cx="559" cy="276" r="7" fill="#80543d"/>
+        <text x="538" y="281" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--brand-muted)">93.4%</text>
+        <text x="572" y="281" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#6c442c">94.8%</text>
       </svg>
       <figcaption>注：Snowflake（47% → 83%）与 Databricks（52% → 84.5%）为 2026 年 6 月两家厂商在未公开内部测试集上的披露数据（来源：<a href="https://www.zaimler.ai/blog/context-layer-five-mechanisms" target="_blank" rel="noopener noreferrer">Zaimler 评测拆解</a>）；Zep Graphiti（94.8% 对比 MemGPT 93.4%）为论文 arXiv:2501.13956 在 Deep Memory Retrieval 基准上的公开结果（来源：<a href="https://www.codebridge.tech/articles/best-ai-memory-frameworks" target="_blank" rel="noopener noreferrer">Codebridge 2026</a>）。跨平台绝对值不可直接横向比较，但一致印证了结构化上下文对准确率的显著拉动。</figcaption>
     </figure>
