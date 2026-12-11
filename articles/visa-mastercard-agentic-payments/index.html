@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从 BioCatch、Featurespace 和 Recorded Future 三笔收购，看两家卡组织如何识别欺诈，以及代理下单时，商户怎样核验用户究竟同意了什么。">
+  <meta name="description" content="比较两家公司在支付认证、实时反欺诈、威胁情报和争议处理方面的并购布局，梳理 AI 交易评分的实测口径与代理支付的身份、意图和授权机制。">
   <meta name="theme-color" content="#eeede9">
-  <title>当 AI 代人付款，Visa 和 Mastercard 如何判断交易风险？ · Redig</title>
+  <title>Visa 与 Mastercard 风控布局研究 · Redig</title>
   <link rel="icon" href="/favicon.ico?v=redig-r-dot">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/brand.css">
@@ -27,6 +27,14 @@
     .summary { margin-block: 0 24px; color: var(--brand-muted); }
     article a { color: var(--brand-link); }
     article img { max-width: 100%; height: auto; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; min-width: 38rem; border-collapse: collapse; font-size: .94rem; }
+    caption, th, td { text-align: left; }
+    caption { padding-block: 12px; font-weight: 600; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--brand-line); vertical-align: top; }
+    thead { background: #e6e4de; }
+    td:first-child { white-space: nowrap; }
+    footer { margin-top: 32px; border-top: 1px solid var(--brand-line); }
   </style>
 </head>
 <body>
@@ -47,26 +55,84 @@
             <li lang="en">Gemini</li>
           </ul>
         </div>
-        <h1>当 AI 代人付款，Visa 和 Mastercard 如何判断交易风险？</h1>
-        <p class="summary">从 BioCatch、Featurespace 和 Recorded Future 三笔收购，看两家卡组织如何识别欺诈，以及代理下单时，商户怎样核验用户究竟同意了什么。</p>
+        <h1>Visa 与 Mastercard 风控布局研究</h1>
+        <p class="summary">比较两家公司在支付认证、实时反欺诈、威胁情报和争议处理方面的并购布局，梳理 AI 交易评分的实测口径与代理支付的身份、意图和授权机制。</p>
       </header>
-      <p>假设你让购物代理查一台显示器的价格，预算是 2,000 元。它找到一台 1,899 元的现货，随即下单。商户认识这个代理，银行也认得这张卡，金额还在预算以内。可你交代的是查价，付款这一步由谁批准？这笔订单揭示了两种需要分别判断的风险：交易看起来是否异常，以及用户是否同意代理做这件事。</p>
+      <p><strong>研究范围。</strong>截至 2026 年 12 月 1 日，Visa 和 Mastercard 都已把风控延伸到银行卡授权以外。Visa 近年的重点是将银行侧的账户行为与实时支付评分结合，Mastercard 则把数字身份、第三方网络安全和外部威胁情报纳入支付风险服务。在代理支付上，两家公司又面对一个共同问题：支付网络如何同时识别代理、核实用户委托，并让商户和发卡行获得可用于决策的证据。</p>
 
-      <h2>并购补上了哪些原本看不见的信息？</h2>
-      <p>2024 年 12 月，两家卡组织先后完成了方向不同的收购。Visa 买下 Featurespace，把实时交易监测和风险评分纳入原有服务。Mastercard 买下 Recorded Future，看重的是支付网络之外的威胁情报。例如，一批支付凭据已经泄露，发卡行可以在收到可疑付款之前就开始排查。前一笔收购帮助机构判断正在发生的交易，后一笔则让机构更早知道哪些账户或商户值得关注。<a href="https://corporate.visa.com/en/sites/visa-perspectives/press-releases/visa-completes-acquisition-featurespace.html">Visa 收购公告</a> · <a href="https://www.mastercard.com/us/en/news-and-trends/press/2024/december/mastercard-finalizes-acquisition-of-recorded-future.html">Mastercard 收购公告</a></p>
-      <p>Visa 随后又向付款前走了一步。2026 年 8 月 3 日，它宣布以 24 亿美元现金收购 BioCatch 的协议，12 月 1 日宣布完成收购。BioCatch 分析设备使用方式、触屏手势和输入节奏等信号。设想一位客户在骗子的电话指引下亲自转账：密码正确、设备熟悉，传统身份核验都可能通过。若操作过程偏离这位客户的惯常行为，银行就多了一条在资金转出前联系客户核实的理由。<a href="https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22626.html">Visa 签约公告</a> · <a href="https://investor.visa.com/news/news-details/2026/Visa-Completes-Acquisition-of-BioCatch/default.aspx">BioCatch 交割公告</a></p>
+      <h2>一、并购图谱：从交易授权延伸至事前情报与事后争议处理</h2>
 
-      <h2>交易评分究竟回答什么问题？</h2>
-      <p>Visa 的 VAAI Score 针对一种具体风险：一笔线上支付请求有多大可能属于批量试探卡片信息的活动。Mastercard 的 Decision Intelligence Pro 则分析一笔交易周围多个实体之间的关系。孤立看，一笔小额付款很普通。放到一组彼此关联的异常交易中，同样的金额就有了不同含义。两类评分可以帮助发卡行决定是否追加核验，但评分本身无法还原消费者交给购物代理的原始指令。<a href="https://usa.visa.com/dam/VCOM/global/run-your-business/documents/visa-account-attack-intelligence-final.pdf">Visa 评分说明（PDF）</a> · <a href="https://www.mastercard.com/global/en/news-and-trends/press/2024/february/mastercard-supercharges-consumer-protection-with-gen-ai.html">Mastercard 模型说明</a></p>
+      <p>下表按公司列出原研究涉及的十项交易。时间标明签约、公告或交割；金额注明协议价格或财报收购对价。“—”表示本报告未从所引材料核实独立对价。</p>
 
-      <h2>代理表明了来意，用户同意了什么？</h2>
-      <p>在显示器的例子里，商户首先要决定能否让自动化程序查库存。Visa 的 Trusted Agent Protocol 让商户验证代理发来的签名，并识别它声明的用途，例如查询商品或发起购买。签名限定商户、用途和有效时间。商户因而可以对查价和结账采用不同处理方式。一份可信的查价请求，只足以处理这次查价。<a href="https://developer.visa.com/capabilities/trusted-agent-protocol">Visa Trusted Agent Protocol</a></p>
-      <p>等订单真的要扣款，还得核对消费者的委托。Mastercard 在 Agent Pay 中使用面向代理的支付令牌，并通过 Verifiable Intent 将授权人、具体指令及最终购买记录关联起来。这样，处理争议的人可以追问一个可查证的问题：用户当时允许代理购买这件商品，还是只允许它搜索？即使两个动作由同一个代理完成，这项区别也直接影响订单能否成立。<a href="https://www.mastercard.com/global/en/news-and-trends/stories/2026/verifiable-intent.html">Mastercard 对 Verifiable Intent 的说明</a></p>
+      <div class="table-scroll" role="region" aria-label="并购明细，可横向滚动" tabindex="0">
+        <table>
+          <caption>2016—2026 年主要风控并购</caption>
+          <thead><tr><th scope="col">公司</th><th scope="col">标的</th><th scope="col">交易时间</th><th scope="col">金额</th><th scope="col">能力与来源</th></tr></thead>
+          <tbody>
 
-      <h2>企业还要保存哪份证据？</h2>
-      <p>以企业采购为例，员工可能有权询价，经理才有权批准购买，财务系统还要核对供应商。卡组织能看到支付凭据及交易信号；谁批准了哪个报价、后来是否换过供应商，通常要由采购系统记录。一个可落地的做法，是在付款前把批准记录与最终订单逐项比对，并在金额、商品或收款方超出授权时重新请求确认。</p>
-      <p>回到那台 1,899 元的显示器：如果记录里只有“帮我查价”，代理就应当把报价带回来。只有当系统能找到购买授权，并能把授权对应到眼前这笔订单时，查价和付款之间缺失的一步才算补齐。</p>
-      <footer><p>研究来源：<a href="https://share.gemini.google/g9SF5kQdZi9V">Gemini 分享《Visa 与 Mastercard 风控布局研究》</a>。并购日期与产品说明按两家公司截至 2026 年 12 月 1 日的公开资料核对。</p></footer>
+            <tr><td>Visa</td><td>BioCatch</td><td>2026 年 8 月签约，12 月 1 日交割</td><td>24 亿美元现金（协议）</td><td>通过行为、设备和网络信号识别账户接管、诈骗和钱骡活动。 <a href="https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22626.html">签约</a> · <a href="https://investor.visa.com/news/news-details/2026/Visa-Completes-Acquisition-of-BioCatch/default.aspx">交割</a></td></tr>
+
+            <tr><td>Visa</td><td>Featurespace</td><td>2024 年 12 月交割</td><td>9.46 亿美元（财报对价）</td><td>以自适应机器学习识别实时交易异常，拓展到账户转账风控。 <a href="https://www.sec.gov/Archives/edgar/data/1403161/000140316125000089/R12.htm">Visa 年报附注</a></td></tr>
+
+            <tr><td>Visa</td><td>Verifi</td><td>2019 年 9 月交割</td><td>—</td><td>在交易完成后连接商户和发卡行，交换订单信息，处理争议与拒付。 <a href="https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.16576.html">交割公告</a></td></tr>
+
+            <tr><td>Visa</td><td>CardinalCommerce</td><td>2016 年 12 月宣布收购</td><td>—</td><td>通过消费者认证和 3-D Secure 支持商户与发卡行核验线上付款。 <a href="https://visa.gcs-web.com/news-releases/news-release-details/visa-acquire-cardinalcommerce-secure-and-accelerate-digital">交易公告</a></td></tr>
+
+            <tr><td>Mastercard</td><td>Recorded Future</td><td>2024 年 9 月签约，12 月交割</td><td>26.5 亿美元（协议）</td><td>以实时威胁情报补充网络风险评估、数字身份与交易评分。 <a href="https://www.mastercard.com/news/press/2024/september/mastercard-invests-in-continued-defense-of-global-digital-economy-with-acquisition-of-recorded-future">签约</a> · <a href="https://www.mastercard.com/us/en/news-and-trends/press/2024/december/mastercard-finalizes-acquisition-of-recorded-future.html">交割</a></td></tr>
+
+            <tr><td>Mastercard</td><td>Baffin Bay Networks</td><td>2023 年 3 月宣布收购</td><td>—</td><td>云端网络防护，面向企业应用和网络服务遭受的攻击。 <a href="https://www.mastercard.com/news/press/2023/march/mastercard-strengthens-customer-security-with-new-ai-cyber-shield">交易公告</a></td></tr>
+
+            <tr><td>Mastercard</td><td>Ekata</td><td>2021 年 4 月公告，6 月交割</td><td>8.5 亿美元（公告金额）</td><td>利用身份属性及其关联支持开户、支付等环节的数字身份核验。 <a href="https://newsroom.mastercard.com/news/press/2021/april/mastercard-to-acquire-ekata-to-advance-digital-identity-efforts/">交易公告</a> · <a href="https://www.sec.gov/Archives/edgar/data/1141391/000114139122000023/ma-20211231.htm">年报</a></td></tr>
+
+            <tr><td>Mastercard</td><td>RiskRecon</td><td>2019 年 12 月签约</td><td>—</td><td>持续评估供应商等第三方的网络安全风险，覆盖支付交易之外的企业风险。 <a href="https://investor.mastercard.com/investor-news/investor-news-details/2019/Mastercard-Acquires-RiskRecon-to-Enhance-Cybersecurity-Capabilities/default.aspx">签约公告</a></td></tr>
+
+            <tr><td>Mastercard</td><td>NuData Security</td><td>2017 年 3 月公告</td><td>—</td><td>使用被动行为生物识别和设备信号辅助身份认证。 <a href="https://latam.mastercard.com/content/dam/public/mastercardcom/lac/co/home/vision/una-compania-responsable/pdf-02/mastercard-sustainability-report-2017.pdf">公司报告</a></td></tr>
+
+            <tr><td>Mastercard</td><td>Brighterion</td><td>2017 年 7 月公告</td><td>—</td><td>引入 AI 风险决策能力，支持实时异常识别。 <a href="https://latam.mastercard.com/content/dam/public/mastercardcom/lac/co/home/vision/una-compania-responsable/pdf-02/mastercard-sustainability-report-2017.pdf">公司报告</a></td></tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>付款前的风险信号。</strong>BioCatch 主要观察客户在会话中的行为。Visa 在交割公告中给出的 2026 年第三季度末口径为：超过 400 家金融机构部署其产品，每月分析 200 亿次用户会话，覆盖超过 18 亿台设备。Recorded Future 观察的是企业网络之外的威胁活动。两类信息可分别回答“这个账户的操作是否异常”和“哪些凭据或机构已经暴露”。设备数、用户数和会话量各有不同的统计单位。 <a href="https://investor.visa.com/news/news-details/2026/Visa-Completes-Acquisition-of-BioCatch/default.aspx">BioCatch 交割数据</a></p>
+
+      <p><strong>跨支付渠道。</strong>Visa 在 2026 年 9 月发布增强版 A2A Protect，将 Featurespace 的技术与 Visa 风险信号合成为银行可调用的账户到账户转账评分。对受骗后本人发起的转账，身份核验可能正常通过，银行仍需在资金转出前评估行为、收款账户与交易模式。Mastercard 的 Decision Intelligence 也提供覆盖其他卡网络的评分服务；这里的覆盖范围是卡网络，A2A Protect 的对象则是账户转账。 <a href="https://www.visa.co.uk/about-visa/newsroom/press-releases.3464262.html">Visa A2A Protect</a> · <a href="https://www.mastercard.com/global/en/business/cybersecurity-fraud-prevention/risk-decisioning/decision-intelligence.html">Decision Intelligence</a></p>
+
+      <h2>二、AI 与大模型在核心风控引擎中的应用</h2>
+
+      <h3>Mastercard：交易关系评分与表格基础模型</h3>
+
+      <p>Decision Intelligence Pro 分析账户、商户、设备等实体围绕一笔交易形成的关系，并在 50 毫秒内更新供银行使用的风险评分。Mastercard 在 2024 年的发布公告中称，初步建模显示欺诈检出率平均提升 20%，部分情形最高提升 300%；公司内部分析还观察到误报数量减少超过 85%。三项指标的分母不同：前两项是检出率相对改善，第三项衡量误报笔数。公告未给出足以推算全网绝对检出率、误拒率或损失金额的基线。 <a href="https://www.mastercard.com/global/en/news-and-trends/press/2024/february/mastercard-supercharges-consumer-protection-with-gen-ai.html">DI Pro 发布公告</a></p>
+
+      <p>2026 年 3 月 Mastercard 披露的大型表格模型以数十亿笔匿名交易训练，使用 NVIDIA 和 Databricks 的技术。支付数据天然含有金额、时间、商户及授权结果等结构化字段；预训练的研究方向是让同一模型学到可供欺诈识别等多个任务使用的交易表示。扩展到数千亿笔交易，并加入拒付、忠诚度等数据，属于公司披露的计划。该披露没有将 DI Pro 的效果数字归因于这套基础模型。 <a href="https://www.mastercard.com/global/en/news-and-trends/stories/2026/mastercard-new-generative-ai-model.html">Mastercard 模型研究说明</a></p>
+
+      <h3>Visa：按决策环节配置评分</h3>
+
+      <p>商户在接受订单时可使用 Decision Manager；发卡行在授权环节可使用 Visa Advanced Authorization 和面向无卡交易的 Visa Deep Authorization。专用模型处理更窄的问题：VAAI Score 估计无卡请求与卡信息枚举活动的关联风险，VPI 在数字钱包申请令牌时评估绑卡风险。模型输出交给相应机构使用，商户接单、发卡行授权、数字钱包绑卡是三个独立的决策点。 <a href="https://www.visa.com/en-us/thought-leadership/risk-fraud/what-is-fraud-scoring">Visa 风险评分说明</a> · <a href="https://usa.visa.com/dam/VCOM/global/run-your-business/documents/visa-account-attack-intelligence-final.pdf">VAAI 产品资料</a> · <a href="https://investor.visa.com/news/news-details/2023/Visa-Provisioning-Intelligence-Launches-to-Combat-Token-Fraud/default.aspx">VPI 公告</a></p>
+
+      <p>NatWest 案例提供了单家银行的观察口径。按 Visa 对 Featurespace 部署结果的披露，检出的欺诈金额提高 57%，检出的诈骗金额提高 135%，总体误报下降 40%。Featurespace 的案例页另外列出诈骗场景误报下降 75%。前两项衡量金额，后两项对应不同的误报范围。将这些数字与 DI Pro 的建模结果并列，可以比较各家如何评估产品，但公开材料没有提供在同一数据集上的模型排名。 <a href="https://www.featurespace.com/clients/natwest">Featurespace 客户案例</a> · <a href="https://www.visa.com/en-us/thought-leadership/risk-fraud/what-is-fraud-scoring">Visa 对总体误报的说明</a></p>
+
+      <h2>三、AI Agent 时代的风控重构</h2>
+
+      <h3>Visa Intelligent Commerce 与 Trusted Agent Protocol</h3>
+
+      <p>代理在结账之前就会读取商品、查询库存和比价。商户过去可以把自动访问统一归入机器人流量，如今还需要识别代表消费者访问的代理。Visa 于 2025 年 10 月发布与 Cloudflare 等合作推进的 Trusted Agent Protocol（TAP）。代理对请求签名，商户或其基础设施服务商验证签名、商户范围、用途与时效。协议区分查询商品和尝试购买，并允许随请求提供识别既有客户或完成付款所需的信息。 <a href="https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-unveils-trusted-agent-protocol-for-ai-commerce.html">TAP 发布公告</a> · <a href="https://developer.visa.com/capabilities/trusted-agent-protocol">协议文档</a></p>
+
+      <p>签名解决的是请求来源和内容完整性；消费者通过 Visa Intelligent Commerce 批准的购买指令，以及与之关联的支付凭据，则用来核对这笔购买的授权范围。这意味着商户识别出受信任代理之后，仍需区分其声明的动作、消费者批准的动作和最终送往银行授权的交易。 <a href="https://developer.visa.com/docs/visa-intelligent-commerce">Visa Intelligent Commerce 开发文档</a></p>
+
+      <h3>Mastercard Agent Pay 与五项信任要求</h3>
+
+      <p>Mastercard 于 2025 年 4 月推出 Agent Pay，要求参与的代理经过注册和验证，并引入专用支付令牌。其信任框架分为身份、意图、控制、可信执行和智能五项：识别参与者，保存委托内容，执行权限限制，验证支付凭据和执行过程，再结合行为变化评估风险。Verifiable Intent 将授权人、具体指令和最终购买记录关联，为消费者、商户和发卡行核查委托是否得到执行提供证据。 <a href="https://www.mastercard.com/global/en/news-and-trends/Insights/2026/mastercard-agentic-commerce-trust-white-paper.html">Agent Pay 信任框架</a> · <a href="https://www.mastercard.com/content/mccom/global/en/news-and-trends/press/2025/april/mastercard-unveils-agent-pay-pioneering-agentic-payments-technology-to-power-commerce-in-the-age-of-ai.html">Agent Pay 发布公告</a> · <a href="https://www.mastercard.com/global/en/news-and-trends/stories/2026/verifiable-intent.html">Verifiable Intent</a></p>
+
+      <p>2026 年 9 月，Mastercard 公布面向代理交易的信任与情报服务，首项服务在美国开始测试，估计一笔交易由 AI 代理发起的概率。高概率说明交易更像由代理发起，欺诈风险和用户是否授权仍需各自判断。同期披露的 Cloudflare 合作旨在探索如何结合网页访问与支付网络信号。另一个方向是面向企业的 Agent Suite，用于帮助机构设计和部署代理，与评估代理支付风险的服务用途不同。 <a href="https://preview.mastercard.com/global/en/news-and-trends/press/2026/september/new-trust-and-intelligence-services.html">信任与情报服务公告</a> · <a href="https://www.mastercard.com/us/en/news-and-trends/press/2026/january/mastercard-launches-agent-suite-to-ready-enterprises-for-a-new-e.html">Agent Suite 公告</a></p>
+
+      <h2>四、格局演变与生态位观察</h2>
+
+      <p>从已披露的并购和产品看，卡组织的优势集中在跨机构信号、接入支付授权流程的能力和支付凭据标准。银行和商户通过网络侧评分可以看到单一机构难以观察的关联，同时仍掌握本机构的客户关系、订单明细与处置结果。风控和网络安全由此成为可单独销售的增值服务。现有产品材料能支持这一业务范围判断，单项产品的利润率和市场份额仍需财务或市场数据才能估算。</p>
+
+      <p>对服务企业的独立风控厂商，值得跟踪的是业务授权证据：能否把采购审批、供应商名单、预算和付款记录对应起来；多代理协作时能否识别权限转授或撤销；发生争议后能否重建从原始委托到实际付款的过程。评估这类产品需要分别观察越权交易的发现率、合法交易的误拦率和能够完整还原授权链的订单占比。上述指标是本报告提出的评估方法，实际表现仍待部署数据验证。</p>
+
+      <footer><p>研究底稿：<a href="https://share.gemini.google/g9SF5kQdZi9V">《Visa 与 Mastercard 风控布局研究》（Gemini）</a>。资料截止日为 2026 年 12 月 1 日。金额以美元列示，模型指标保留披露方的统计范围。</p></footer>
     </article>
   </main>
 </body>
