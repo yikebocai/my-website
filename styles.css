@@ -18,7 +18,7 @@ main {
   align-items: flex-end;
   justify-content: space-between;
   gap: 40px;
-  padding-block: clamp(62px, 9vw, 138px) clamp(38px, 5vw, 74px);
+  padding-block: clamp(36px, 5vw, 76px) clamp(24px, 3vw, 44px);
 }
 
 .intro h1 {
