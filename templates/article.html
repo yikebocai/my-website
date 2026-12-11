@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{文章摘要}}">
+  <meta name="theme-color" content="#eeede9">
+  <title>{{文章标题}} · Redig</title>
+  <link rel="icon" href="/favicon.ico?v=redig-r-dot">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    body {
+      margin: 0;
+      background: var(--brand-paper);
+      color: var(--brand-ink);
+      font: 1rem/1.8 var(--brand-font);
+    }
+    main {
+      max-width: 48rem;
+      margin-inline: auto;
+      padding: clamp(32px, 5vw, 64px) 22px 64px;
+      overflow-wrap: anywhere;
+    }
+    article > header { border-bottom: 1px solid var(--brand-line); }
+    h1 { margin-block: 16px 12px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; }
+    .summary { margin-block: 0 24px; color: var(--brand-muted); }
+    article a { color: var(--brand-link); }
+    article img { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-logo" href="/" aria-label="Redig 首页"><img src="/assets/redig-wordmark.webp" width="310" height="128" alt="Redig"></a>
+      <a class="site-nav" href="/#articles">文章目录</a>
+    </div>
+  </header>
+  <main>
+    <article>
+      <header>
+        <div class="article-meta">
+          <time datetime="{{YYYY-MM-DD}}" aria-label="发布日期 {{年月日}}">{{YYYY.MM.DD}}</time>
+          <ul class="tags" aria-label="文章标签">
+            <li>{{标签}}</li>
+          </ul>
+        </div>
+        <h1>{{文章标题}}</h1>
+        <p class="summary">{{文章摘要}}</p>
+      </header>
+      <p>{{正文}}</p>
+    </article>
+  </main>
+</body>
+</html>
