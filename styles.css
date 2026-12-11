@@ -23,7 +23,7 @@ main {
 
 .intro h1 {
   margin: 0;
-  font-size: clamp(50px, 8vw, 100px);
+  font-size: clamp(42px, 6.8vw, 84px);
   line-height: 1.13;
   font-weight: 750;
   letter-spacing: -.065em;
