@@ -4,6 +4,10 @@
 
 文章页的 X 和 LinkedIn 按钮分享本站正式网址。复制已有页面时，更新两个分享链接中的路径和 X 的标题，保留标题与网址之间的 `%0A%0A`。标题中的空格、`&`、`#` 等字符需要进行 URL 编码。
 
+## 站点地图
+
+新增、迁移或移除页面时，同步更新 [sitemap.xml](sitemap.xml) 并与目录页一起提交。使用以 `https://redig.ai/` 开头、以斜杠结尾的正式网址。首页会跳转到 `/research/`，只收录跳转目标。草稿、模板和旧路径不收录。
+
 ## 备份公众号文章
 
 1. 在 `articles/<slug>/index.html` 保存正文。参照[首篇备份](articles/vibe-coding-million-lines/index.html)的页面结构，共用 [articles/article.css](articles/article.css)。
