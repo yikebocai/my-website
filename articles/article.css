@@ -1,0 +1,107 @@
+body {
+  margin: 0;
+  background: var(--brand-paper);
+  color: var(--brand-ink);
+  font: 1rem/1.8 var(--brand-font);
+}
+
+main {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(32px, 5vw, 64px) 22px 64px;
+  overflow-wrap: anywhere;
+}
+
+article > header { border-bottom: 2px solid var(--brand-ink); }
+
+h1 {
+  margin-block: 18px 14px;
+  font-size: min(8.5vw, clamp(2rem, 4vw, 3rem));
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+h1 span { white-space: nowrap; }
+
+article a {
+  color: var(--brand-link);
+  text-underline-offset: .22em;
+}
+
+.byline, footer {
+  color: var(--brand-muted);
+  font-size: .9rem;
+}
+
+.byline { margin-block: 0 24px; }
+
+.prose {
+  font-size: clamp(1rem, 1.4vw, 1.1rem);
+  line-height: 1.9;
+}
+
+.prose p { margin-block: 1.15em; }
+
+.prose h2 {
+  margin: 1.8em 0 .7em;
+  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.prose ul { padding-left: 1.35em; }
+.prose ul li::marker { color: var(--brand-orange); }
+
+.prose blockquote {
+  margin: 1.5em 0;
+  padding-left: 1em;
+  border-left: 3px solid var(--brand-orange);
+  color: var(--brand-muted);
+}
+
+.prose > p:first-child {
+  font-size: 1.08em;
+  color: var(--brand-muted);
+}
+
+.illustration {
+  display: block;
+  margin-block: 28px;
+  cursor: zoom-in;
+}
+
+.illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.observations {
+  padding-left: 2em;
+  list-style: decimal-leading-zero;
+  border-bottom: 1px solid var(--brand-line);
+}
+
+.observations li {
+  padding-block: 1.4em;
+  border-top: 1px solid var(--brand-line);
+}
+
+.observations li::marker {
+  color: var(--brand-link);
+  font: 600 1.1em Georgia, serif;
+}
+
+.observations p { margin: 0; }
+.observations p + p { margin-top: .8em; }
+.observations strong { font-size: 1.1em; line-height: 1.6; }
+
+footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--brand-line);
+  display: flex;
+  justify-content: space-between;
+}

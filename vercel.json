@@ -1,0 +1,9 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/", "destination": "/research/", "permanent": false },
+    { "source": "/wechat/:path(.*)", "destination": "/articles/:path", "permanent": true },
+    { "source": "/articles/ai-agent-semantic-layer/", "destination": "/research/ai-agent-semantic-layer/", "permanent": true },
+    { "source": "/articles/visa-mastercard-agentic-payments/", "destination": "/research/visa-mastercard-agentic-payments/", "permanent": true }
+  ]
+}
