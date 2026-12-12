@@ -444,7 +444,7 @@ tbody td:first-child {
   .full-band { margin-inline: -22px; padding-inline: 22px; }
   .hero-metrics { grid-template-columns: 1fr; }
 }
-.hero > .article-meta { margin-bottom: 22px; }
+.hero > .article-info { margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -461,12 +461,22 @@ tbody td:first-child {
 
   <!-- HERO: Answer-First Compact Utilitarian Opening -->
   <header class="hero">
-    <div class="article-meta">
-      <time datetime="2026-12-11" aria-label="发布日期 2026年12月11日">2026.12.11</time>
-      <ul class="tags" aria-label="文章标签">
-        <li lang="en">AI Agent</li>
-        <li lang="en">Gemini</li>
-      </ul>
+    <div class="article-info">
+      <div class="article-meta">
+        <time datetime="2026-12-11" aria-label="发布日期 2026年12月11日">2026.12.11</time>
+        <ul class="tags" aria-label="文章标签">
+          <li lang="en">AI Agent</li>
+          <li lang="en">Gemini</li>
+        </ul>
+      </div>
+      <nav class="article-share" aria-label="分享这篇文章">
+        <a href="https://x.com/intent/post?text=语义层的范式跃迁%EF%BC%9A从指标口径到面向%20Agent%20的统一企业上下文层%0A%0Ahttps://redig.ai/research/ai-agent-semantic-layer/" target="_blank" rel="noopener noreferrer" title="分享到 X" aria-label="分享到 X（在新标签页打开）">
+          <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#x"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://redig.ai/research/ai-agent-semantic-layer/" target="_blank" rel="noopener noreferrer" title="分享到 LinkedIn" aria-label="分享到 LinkedIn（在新标签页打开）">
+          <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#linkedin"/></svg>
+        </a>
+      </nav>
     </div>
     <h1>语义层的范式跃迁：从指标口径到面向 Agent 的统一企业上下文层</h1>
     <p class="deck">传统 BI 语义层只解决了“指标怎么算”，却看不见藏在 Git 代码里的业务逻辑、散落在聊天记录和文档里的隐性规则，也无法安全地向业务系统写回动作。本文基于 2025—2026 年业界主流实践，拆解多源统一语义层的设计思路与分阶段实现路径。</p>

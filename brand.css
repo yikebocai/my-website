@@ -101,3 +101,33 @@ a:focus-visible {
   border-radius: 20px;
   color: var(--brand-link);
 }
+
+.article-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.article-share {
+  display: flex;
+  gap: 4px;
+}
+
+.article-share a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 3px;
+  color: var(--brand-muted);
+  transition: color 150ms ease;
+}
+
+.article-share a:is(:hover, :focus-visible) { color: var(--brand-link); }
+.article-share svg { fill: currentColor; }
+
+@media (max-width: 520px) {
+  .article-info .article-meta { display: contents; }
+  .article-info .tags { grid-area: 2 / 1 / auto / -1; }
+}

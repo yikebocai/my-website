@@ -42,11 +42,21 @@
   <main>
     <article>
       <header>
-        <div class="article-meta">
-          <time datetime="{{YYYY-MM-DD}}" aria-label="发布日期 {{年月日}}">{{YYYY.MM.DD}}</time>
-          <ul class="tags" aria-label="文章标签">
-            <li>{{标签}}</li>
-          </ul>
+        <div class="article-info">
+          <div class="article-meta">
+            <time datetime="{{YYYY-MM-DD}}" aria-label="发布日期 {{年月日}}">{{YYYY.MM.DD}}</time>
+            <ul class="tags" aria-label="文章标签">
+              <li>{{标签}}</li>
+            </ul>
+          </div>
+          <nav class="article-share" aria-label="分享这篇文章">
+            <a href="https://x.com/intent/post?text={{文章标题}}%0A%0Ahttps://redig.ai/research/{{slug}}/" target="_blank" rel="noopener noreferrer" title="分享到 X" aria-label="分享到 X（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#x"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://redig.ai/research/{{slug}}/" target="_blank" rel="noopener noreferrer" title="分享到 LinkedIn" aria-label="分享到 LinkedIn（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#linkedin"/></svg>
+            </a>
+          </nav>
         </div>
         <h1>{{文章标题}}</h1>
         <p class="summary">{{文章摘要}}</p>

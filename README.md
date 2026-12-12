@@ -2,6 +2,8 @@
 
 [redig.ai](https://redig.ai) 分为[研究目录](research/index.html)和[公众号文章](articles/index.html)两个栏目。每篇文章是独立的静态 HTML 页面，两个目录分别手工维护。首页默认进入 `/research/`。研究报告使用 `/research/<slug>/`，公众号文章使用 `/articles/<slug>/`。
 
+文章页的 X 和 LinkedIn 按钮分享本站正式网址。复制已有页面时，更新两个分享链接中的路径和 X 的标题，保留标题与网址之间的 `%0A%0A`。标题中的空格、`&`、`#` 等字符需要进行 URL 编码。
+
 ## 备份公众号文章
 
 1. 在 `articles/<slug>/index.html` 保存正文。参照[首篇备份](articles/vibe-coding-million-lines/index.html)的页面结构，共用 [articles/article.css](articles/article.css)。
@@ -32,7 +34,8 @@ mkdir research/agentic-risk-review && cp templates/article.html research/agentic
 
 编辑新目录里的 `index.html`，搜索 `{{` 可以找到所有待填位置。
 
-- **标题** 将两处 `{{文章标题}}` 替换为相同标题，分别用于浏览器标签页和文章页的主标题。
+- **标题** 将 `{{文章标题}}` 替换为文章标题，分别用于浏览器标签页、正文主标题和 X 分享链接。
+- **分享路径** 将两处 `{{slug}}` 替换为研究文章目录名，例如 `agentic-risk-review`。
 - **摘要** 将两处 `{{文章摘要}}` 替换为同一句简介，分别用于页面描述和标题下方的摘要。
 - **日期** 填写同一发布日期的三种写法。例如将 `{{YYYY-MM-DD}}` 写为 `2026-12-11`，`{{年月日}}` 写为 `2026年12月11日`，`{{YYYY.MM.DD}}` 写为 `2026.12.11`。
 - **标签** 用主题词替换 `{{标签}}`。每个标签占一个 `<li>`，多个标签就复制这一行。英文标签加上 `lang="en"`，中文标签沿用页面语言。

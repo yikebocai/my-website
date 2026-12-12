@@ -15,14 +15,12 @@ main {
 article > header { border-bottom: 2px solid var(--brand-ink); }
 
 h1 {
-  margin-block: 18px 14px;
+  margin-block: 18px 6px;
   font-size: min(8.5vw, clamp(2rem, 4vw, 3rem));
   line-height: 1.25;
   letter-spacing: -.035em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
-
-h1 span { white-space: nowrap; }
 
 article a {
   color: var(--brand-link);
@@ -34,7 +32,13 @@ article a {
   font-size: .9rem;
 }
 
-.byline { margin-block: 0 24px; }
+.article-info { margin-bottom: 16px; }
+.byline { margin: 0; }
+.byline a { white-space: nowrap; }
+
+@media (max-width: 350px) {
+  .byline { font-size: .8125rem; }
+}
 
 .prose {
   font-size: clamp(1rem, 1.4vw, 1.1rem);
