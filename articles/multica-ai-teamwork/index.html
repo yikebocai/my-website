@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="全员都用 AI 写代码后，难题已经变成了团队怎么和多个 Agent 一起干活，以及团队之间怎么协作。试过 T3 Code、Orca、Multica，又给 Codex 写了个插件 Righty，转了一圈之后，我更看好 Multica 代表的未来，但暂时还没法把工作全部迁过去。">
+  <meta name="author" content="Bryan">
+  <meta name="theme-color" content="#eeede9">
+  <title>Multica让我看到AI时代团队协作的新范式 · Redig</title>
+  <link rel="icon" href="/favicon.ico?v=redig-r-dot">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/articles/article.css">
+  <link rel="stylesheet" href="./multica.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-logo" href="/" aria-label="Redig 首页"><img src="/assets/redig-wordmark.webp" width="310" height="128" alt="Redig"></a>
+      <nav class="site-nav" aria-label="栏目">
+        <a href="/research/">研究目录</a>
+        <a href="/articles/" aria-current="location">公众号文章</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <article>
+      <header>
+        <div class="article-meta">
+          <span>收录于 <time datetime="2026-12-12" aria-label="收录日期 2026年12月12日">2026.12.12</time></span>
+          <ul class="tags" aria-label="文章标签">
+            <li lang="en">Multica</li>
+            <li>团队协作</li>
+          </ul>
+        </div>
+        <h1><span lang="en">Multica</span>让我看到<span><span lang="en">AI</span>时代</span><span>团队协作</span>的<span>新范式</span></h1>
+        <div class="article-info">
+          <p class="byline">Bryan · AI新波场</p>
+          <nav class="article-share" aria-label="分享这篇文章">
+            <a href="https://x.com/intent/post?text=Multica让我看到AI时代团队协作的新范式%0A%0Ahttps://redig.ai/articles/multica-ai-teamwork/" target="_blank" rel="noopener noreferrer" title="分享到 X" aria-label="分享到 X（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#x"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://redig.ai/articles/multica-ai-teamwork/" target="_blank" rel="noopener noreferrer" title="分享到 LinkedIn" aria-label="分享到 LinkedIn（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#linkedin"/></svg>
+            </a>
+          </nav>
+        </div>
+      </header>
+      <div class="prose">
+        <p>全员都用 AI 写代码后，难题已经变成了团队怎么和多个 Agent 一起干活，以及团队之间怎么协作。试过 <a href="https://t3.codes/" rel="noopener noreferrer" target="_blank">T3 Code</a>、<a href="https://orca.dev/" rel="noopener noreferrer" target="_blank">Orca</a>、<a href="https://multica.ai/" rel="noopener noreferrer" target="_blank">Multica</a>，又给 Codex 写了个插件 <a href="https://github.com/yikebocai/righty" rel="noopener noreferrer" target="_blank">Righty</a>，转了一圈之后，我更看好 Multica 代表的未来，但暂时还没法把工作全部迁过去。</p>
+        <p>假设产品经理想给 Corint 的策略优化 Agent 加一个类似 Git Diff 的界面。用户可以左右对照每条策略规则优化前后的变化，逐条决定是否采纳，再用调整后的策略跑一次回测。</p>
+        <p><strong>既然需求已经写清楚了，产品经理为什么还得先把需求交给开发人员，再由开发人员转给 Coding Agent？</strong></p>
+        <p>从启动 Corint 这个风控 Agent 项目起，我们就想搭一支 AI 原生团队。现在全员几乎 100% 围绕 Codex 这类编程 Agent 工作，可协作工具一直没跟上。</p>
+        <p>GitHub、Discord、飞书和钉钉我都试过，没有哪款能把编程 Agent 自然接进团队分工。现在 GitHub 主要管仓库、CI 和发布，每人怎么给 AI 派活、跑到哪一步，还散落在各自终端里。</p>
+        <h2>试完 T3 Code 和 Orca，才明白我缺什么</h2>
+        <p>最近，Agent IDE 这个概念很火。我也陆续试了三款颇受关注的开源产品。</p>
+        <section aria-label="三个项目的 GitHub Star 数对比">
+          <p><b lang="en">GitHub Stars</b> <time datetime="2026-12-12">截至 2026 年 12 月 12 日</time></p>
+          <ul>
+            <li><a aria-label="T3 Code，97.4 K Stars，查看 GitHub 仓库" href="https://github.com/pingdotgg/t3code" rel="noopener noreferrer" target="_blank">T3 Code 97.4 K</a></li>
+            <li><a aria-label="Orca，176.6 K Stars，查看 GitHub 仓库" href="https://github.com/stablyai/orca" rel="noopener noreferrer" target="_blank">Orca 176.6 K</a></li>
+            <li><a aria-label="Multica，60.2 K Stars，查看 GitHub 仓库" href="https://github.com/multica-ai/multica" rel="noopener noreferrer" target="_blank">Multica 60.2 K</a></li>
+          </ul>
+        </section>
+        <p>用下来，我觉得它们恰好代表了三种思路。T3 Code 让一个人更容易管理多个 Agent，Orca 让这些 Agent 按角色分工，Multica 则让整个团队都能给它们派活、看进度、验收结果。</p>
+        <h3>T3 Code</h3>
+        <p>T3 Code 界面清爽，合我审美，一个窗口就能聚合 Claude Code、Codex 和 Antigravity。按官方说明，它还支持同会话切模型、Claude 转交 Codex、按会话开独立工作区（worktree）、看 diff 和手机遥控。</p>
+        <p>它最适合我把常用的几个 CLI 聚在一个顺手的窗口里，省去反复切终端的麻烦。我没留下，是因为当时我没找到按想法预先配好固定角色 Bot 和小队、直接按分工派活的顺手用法。</p>
+        <h3>Orca</h3>
+        <p>这三款 Agent IDE 里，Orca 的 GitHub Star 数最多。最近看技术自媒体、刷 X，三天两头就能看到有人聊它。<a href="https://x.com/JinjingLiang/status/2039775250133709047" rel="noopener noreferrer" target="_blank">Jinjing Liang 介绍 Orca 的帖子</a>有 37 万多次浏览，连 <a href="https://x.com/voidJan/status/2125632420120772705" rel="noopener noreferrer" target="_blank">Jan 的两句使用感想</a>都有 40 多万次浏览。</p>
+        <p><a href="https://news.qiniu.com/articles/orca-guide-codex-antigravity-deepseek-harness" rel="noopener noreferrer" target="_blank">七牛云的教程</a>里有个挺有意思的练习，把同一个 Bug 交给两个 Agent 分头修，再对比两份代码。我更感兴趣的是<a href="https://x.com/Pluvio9yte/status/2125485780072350040" rel="noopener noreferrer" target="_blank">雪踏乌云提到的另一种用法</a>，在 Slack 里 @ 一个 Bot，就能把修 Bug 的活交给它。</p>
+        <p>我可以在 Orca 里配几个 Bot，分别负责写代码、写文章、搜集资料和审核。每个 Bot 用哪个模型、推理强度开多高，都能单独设。它还支持多个 Agent 并行干活，也能通过 SSH 连到远程机器，或者直接在云端跑任务。</p>
+        <p>我用了两天就把 Orca 放下了。界面有点乱，配置也偏复杂。更关键的是，<strong>在我看来，Orca 的设计重心还是帮个人提高效率。</strong>如果只是给自己组一支 AI 小队，我后来写的 Codex 插件 <a href="https://github.com/yikebocai/righty" rel="noopener noreferrer" target="_blank">Righty</a> 也能做到。</p>
+        <p>Orca 允许我<a href="https://orca.dev/docs/bots" rel="noopener noreferrer" target="_blank">授权同事从 Slack、Linear 或 GitHub 调用我的 Bot</a>，这当然方便。可我更关心的是，产品经理把需求交出去之后，产品、开发和测试能不能围绕同一条任务，一起看进度、补充要求、验收结果？</p>
+        <h2>在 Multica 里，产品经理可以直接派活</h2>
+        <p>同事早先分享过 Multica，我当时没用起来，试过 Orca 的 Bot 再回头看才看懂它的价值。Multica 作者在 X 上直接讲明了这款产品的定位。</p>
+        <blockquote cite="https://x.com/jiayuan_jy/status/2129872230679212268" aria-label="X 原帖节选">
+          <div class="post-author">
+            <a href="https://x.com/jiayuan_jy" rel="noopener noreferrer" target="_blank"><img alt="Jiayuan (JY) Zhang 头像" height="40" src="./jiayuan-jy.jpg" width="40"></a>
+            <div><a href="https://x.com/jiayuan_jy" rel="noopener noreferrer" target="_blank"><strong>Jiayuan (JY) Zhang</strong><svg aria-label="已认证" height="18" role="img" viewBox="0 0 24 24" width="18"><path d="M12 1a4 4 0 0 1 3.25 1.68 4 4 0 0 1 4.6 3.27 4 4 0 0 1 2 5.35 4 4 0 0 1-.98 5.55 4 4 0 0 1-3.8 4.18A4 4 0 0 1 12 22a4 4 0 0 1-5.07-.97 4 4 0 0 1-3.8-4.18 4 4 0 0 1-.98-5.55 4 4 0 0 1 2-5.35 4 4 0 0 1 4.6-3.27A4 4 0 0 1 12 1Z" fill="currentColor"></path><path d="m7 12 3.4 3.4L17 8.8" fill="none" stroke="var(--brand-paper)" stroke-width="2.3"></path></svg></a><br> <a href="https://x.com/jiayuan_jy" rel="noopener noreferrer" target="_blank">@jiayuan_jy</a></div>
+            <a aria-label="在 X 查看原帖" href="https://x.com/jiayuan_jy/status/2129872230679212268" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" height="23" viewBox="0 0 24 24" width="23"><path d="M1.5 2h6.4l5.4 7.25L19.6 2h2.25l-7.5 8.61L22.8 22h-6.4l-5.8-7.8L3.8 22H1.55l8-9.17ZM4.72 3.6 17.2 20.4h2.38L7.1 3.6Z" fill-rule="evenodd"></path></svg></a>
+          </div>
+          <p><a href="https://x.com/jiayuan_jy/status/2129872230679212268" rel="noopener noreferrer" target="_blank">“Multica 是给 <strong>3–30 人技术/产品团队</strong>用的研发 <strong>Agent 工作台</strong>”</a></p>
+          <div><a href="https://x.com/jiayuan_jy/status/2129872230679212268" rel="noopener noreferrer" target="_blank"><span>原帖节选 · <time datetime="2026-12-07T17:34:00+08:00">北京时间 2026年12月7日 17:34</time></span> <span><strong>41K</strong> 浏览</span></a></div>
+          <a aria-label="查看 X 原帖，节选时有 70 条回复、20 次转帖、215 个赞、143 次收藏" href="https://x.com/jiayuan_jy/status/2129872230679212268" rel="noopener noreferrer" target="_blank"><span><svg aria-label="回复" fill="none" height="18" role="img" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M21 11.2c0 5-3.7 8.4-8.9 8.4H11l-5 2 .7-4.1A7.8 7.8 0 0 1 3 11.2C3 6.5 6.8 3 12 3s9 3.5 9 8.2Z"></path></svg>70</span> <span><svg aria-label="转帖" fill="none" height="18" role="img" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M2 8l4-4 4 4M6 4v12a3 3 0 0 0 3 3h4m9-3-4 4-4-4m4 4V8a3 3 0 0 0-3-3h-4"></path></svg>20</span> <span><svg aria-label="赞" fill="none" height="18" role="img" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M12 21S2.5 15 2.5 8.7C2.5 3.1 9 1.3 12 6c3-4.7 9.5-2.9 9.5 2.7C21.5 15 12 21 12 21Z"></path></svg>215</span> <span><svg aria-label="收藏" fill="none" height="18" role="img" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.8Z"></path></svg>143</span> <span><svg aria-label="分享" fill="none" height="18" role="img" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M12 15V3M7 8l5-5 5 5M3.5 14v4.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V14"></path></svg></span></a>
+        </blockquote>
+        <p>他在原帖里提到，个人开发用本地工具调度几个 Agent 可能就够了。团队里，大家可以把各自的编程 Agent 接到同一块看板上，让它们在后台做开发、审代码、跑定期检查，人来把关和验收。</p>
+        <p>拿开头那个策略对比界面来说，产品经理可以在 Multica 看板上建一条 Issue，直接交给一支由人和 Agent 组成的小队（Squad）。</p>
+        <p>队长把界面上的规则对比和勾选交给前端 Bot，让后端 Bot 把选中的改动应用到策略副本上。开启成员直接交接后，它们做完就能把任务交给测试 Bot，检查没勾选的建议会不会也被用到回测里。如果执行失败，或没指定下一步交给谁，任务就会回到队长手里。</p>
+        <p>假设开发到一半，产品经理想起一个细节。他可以直接在这条 Issue 里补一句“取消勾选时，记得让这条规则恢复原值”。这时，我可以专心检查回测用的策略副本和线上策略有没有隔离好。</p>
+        <p>我最早接触 Bot 这个概念是在用 OpenClaw 的时候。那时我很难看清每个 Bot 具体做了什么。在 Multica 里，点开这条 Issue，就能看到每个 Bot 调了哪些工具、改了什么、做到了哪一步。</p>
+        <p>我在 Mac mini 上用 Codex CLI 配好一个 Bot，可以只给指定的同事用，也可以共享给整个工作区。我还可以把任务派到自己租的 Lightsail 云主机上跑。</p>
+        <p>有权限的同事只要 @ 一下 Bot，就能用上那台机器里配好的开发环境，省得每个人都装一遍 CLI。在套餐允许的范围内，团队成员也能通过 Bot 共享已订阅的 AI 编程服务。</p>
+        <p><strong>哪怕跑代码的机器就在我桌上，产品经理也能自己派活、跟进，最后亲手验收。</strong></p>
+        <h3>同样叫 Project，区别在哪儿？</h3>
+        <p>我用 Codex 这类工具时，通常先选一个 Project，也就是某个本地目录或代码仓库，再告诉 Agent 要改什么。</p>
+        <p>在 Multica 里建 Project，我先想的是团队要一起做成什么。比如，让风控专家能逐条挑选策略优化建议，再用选中的规则跑一次回测。至于要改几个页面、动到哪些代码仓库，拆任务时再考虑。</p>
+        <p>以前，我和产品经理在群里讨论需求，转头又得在终端里跟 Agent 讲一遍。现在，产品经理补充的要求、几个 Bot 之间的交接、开发人员的审核意见，都留在同一条 Issue 里。</p>
+        <p><strong>当 Agent 也能像团队成员一样接活、交接工作，人与人、人与 Agent、Agent 与 Agent 之间的协作，就能围绕同一个目标展开。</strong>这就是我在 Multica 身上看到的团队协作新范式。</p>
+        <h2>深用几天，为什么我还是没法全迁过去</h2>
+        <p>深用几天后，我还是把一部分开发工作切回了 Codex。比如，我们要给 Corint Agent 加上多租户支持。用户切换租户后，策略列表和回测记录都得跟着切换，后台也得确保各个租户的数据互相隔离。</p>
+        <p>为了加快进度，我会在同一个工作目录里开几个 Codex 窗口，<strong>让多个任务在同一条分支上并行跑。</strong>一个做租户切换，一个改策略列表页和回测记录页，另一个负责后台的权限校验和数据隔离。</p>
+        <p>这样我随时都能联调。比如，我在租户 A 下复制一份回测报告的链接，再切到租户 B。列表里还能看到 A 的策略和回测记录吗？打开刚才的链接，还能读到那份报告吗？等整套功能调通，再统一提一个 PR、跑一次 CI。</p>
+        <p>Multica 给本地目录提供了<a href="https://multica.ai/docs/project-resources" rel="noopener noreferrer" target="_blank">两种运行方式</a>。选「直接修改」，同一个目录里一次只能跑一个任务，其余的得排队。选「并行运行」，每个任务又会分到独立的 worktree 和分支里。</p>
+        <p>同时开发两个独立的大功能，我很乐意用 worktree。可租户切换、列表筛选和权限校验得放在一起才好验证。分开做，每次联调前我都得先把几处改动合到一起。</p>
+        <p>更现实的是大仓库和硬盘压力。Corint 有 200 多万行代码，Rust 占上百万行，编译产物 target 很大。我的 Mac mini 内置 256G 加外接 1T 平时空间就常不够用，多套隔离工作区一旦各自跑构建、生成 target，硬盘就更吃紧。</p>
+        <p>还有几处细节让我犹豫。同一改动经 Multica 调 CLI 有时体感更慢，结果偶尔不同步，原因还没证实。移动端也不省心，虽能接飞书等 IM 发任务，但按官方说明 iOS 端目前要从源码自行编译安装。</p>
+        <p>Multica 最近刚推出的 Docs 用起来有点像 Notion。我也想把团队文档放上去，跟项目和任务一起管理。可惜功能还比较简陋。</p>
+        <p>Workflow 能自定义的地方也不多，想把我们团队现有的协作流程搬过来，还有些限制。</p>
+        <p>这几天，我陆续把遇到的一些问题反馈给了作者。看他们发版这么快，我相信这些问题很快就能解决。</p>
+        <h2>有了 Righty，为什么我还想用 Multica？</h2>
+        <p>把一部分开发工作切回 Codex 后，我很想把 Multica 里的 Bot 和 Squad 也带过来。既然每天都在用 Codex，能不能让它直接当小队的队长？于是我给 Codex 写了个插件，叫 <a href="https://github.com/yikebocai/righty" rel="noopener noreferrer" target="_blank">Righty</a>。取这个名字，想表达的就是“Get the right agent for the job.”——把每件事交给最合适的 Agent 来做。</p>
+        <p>实现起来其实很简单。不算测试，Righty 的源码一共就 9 个 Python 文件，连空行和注释算上也只有 1,554 行。</p>
+        <p>我的做法是<strong>让每个 Bot、每支 Squad 都成为一个独立的 Codex 插件。</strong>这样，在 Codex 的输入框里敲个 @，就能选一个 Agent，也能直接选一支小队。</p>
+        <p>我把它们都定义在一个 <code>bots.toml</code> 文件里。拿开头那个策略对比界面来说，我让 Coder 用 Codex 写代码，Reviewer 用 Antigravity（agy）审代码。每个 Bot 还可以单独指定模型，这里先用各自的默认模型。</p>
+        <pre><code><strong>[bots.coder]</strong>
+name = "Coder"
+provider = "codex"
+instructions = "实现需求，补上测试。"
+
+<strong>[bots.reviewer]</strong>
+name = "Reviewer"
+provider = "agy"
+instructions = "审查改动，指出遗漏。"
+
+<strong>[squads.dev]</strong>
+name = "Dev"
+members = ["coder", "reviewer"]
+instructions = """
+先让 Coder 实现，再交给 Reviewer 审核。
+"""</code></pre>
+        <p>运行一次 <code>righty sync</code>，Righty 就会根据这份配置生成并安装三个插件。之后我可以单独 @Coder 写代码、@Reviewer 审代码，也可以直接 @Dev，让 Codex 当队长，负责分工、交接和汇总结果。</p>
+        <p><strong>我自己干活是方便了，跟团队同步进度还是挺麻烦。</strong>比如，Reviewer 已经确认取消勾选后能恢复原值，可这条结论还在我的 Codex 对话里。产品经理想知道能不能验收，还得来问我。</p>
+        <p>写这篇文章时，Multica 刚在最新的 <a href="https://github.com/multica-ai/multica/releases/tag/v0.15.0" rel="noopener noreferrer" target="_blank">0.15.0</a> 版本里推出了 <a href="https://multica.ai/docs/multica-mcp" rel="noopener noreferrer" target="_blank">Multica MCP</a>。接上之后，我在 Codex 里就能直接创建 Issue、更新进度。以前用 Multica 的 CLI 也能做这些事，只是没这么顺手。</p>
+        <p>现在，我可以直接让 Codex 把审核结果写进产品经理提的那条 Issue 里。他点开就知道哪里改好了、哪些地方还要自己试一遍。</p>
+        <p>不过，这样一来，产品经理提完需求，还是得等我在 Codex 里给小队派活。我更希望他提交 Issue 时就能把任务交给小队，我随时可以加入讨论、审核代码。</p>
+        <p>所以对我来说，Righty 只是个过渡工具。等 Multica 支持在同一个工作目录里并行跑多个任务，再把执行速度提上来，我还是想第一时间把日常工作全部迁过去。</p>
+        <p><strong>回过头来看，做 <a href="https://corint.ai/" rel="noopener noreferrer" target="_blank">Corint</a> 的过程，其实也是我们自己的一场实验。我们一边探索人和 AI Agent 该如何协作，一边把这种协作方式带到风控行业。</strong></p>
+        <h3>写在最后</h3>
+        <p>写这篇文章时，我先把想说的要点口述下来，交给我用 Righty 组建的 WeChat-Article 小队（Squad）。几个 Agent 分工协作，写出了初稿。等我审完稿，明确告诉小队“把这一版发到微信公众号和个人网站”，它就能帮我自动完成发布。</p>
+        <p>不过，拿到初稿后，我还是改了不少地方。有些话读起来很顺，却没说出我用这些产品时的真实感受。我始终觉得，写文章最有价值的部分，是自己亲身经历了什么，又从中形成了怎样的判断。这一点，无论什么时候，AI 都很难替代。</p>
+        <h2>参考资料</h2>
+        <p>本文核对的本机版本为 T3 Code Beta 0.1.13、Orca 1.4.288 和 Multica 0.15.0。</p>
+        <ul>
+          <li><a href="https://github.com/pingdotgg/t3code/blob/main/README.md">T3 Code 官方 README</a></li>
+          <li><a href="https://github.com/stablyai/orca/blob/main/README.md">Orca 官方 README</a></li>
+          <li><a href="https://github.com/multica-ai/multica/blob/main/VISION.md">Multica 产品愿景 VISION</a></li>
+          <li><a href="https://github.com/multica-ai/multica/blob/main/README.md">Multica 官方 README</a></li>
+        </ul>
+      </div>
+      <footer>
+        <a href="/articles/">← 公众号文章</a>
+        <a href="#top">回到顶部 ↑</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+/* Keep long TOML lines readable on narrow screens. */
+.prose pre { white-space: pre-wrap; }
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  line-height: 1.4;
+}
+
+.post-author img { display: block; border-radius: 50%; }
+.post-author > a:last-child { margin-left: auto; }
+.prose blockquote svg { vertical-align: middle; }
+.prose blockquote > a { display: flex; flex-wrap: wrap; gap: 0 1em; }
