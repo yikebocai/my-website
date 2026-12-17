@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="当多个 Agent 对「活跃客户」给出不同答案，谁来定口径？从 OntoRank 排序、MCP 工具和权限继承入手，比较 Unity Ontology 托管版与开源原型，解读 91% 的评测通过率。">
+  <meta name="theme-color" content="#eeede9">
+  <title>Unity Ontology：Databricks 把 AI 上下文层直接搬进了数据目录 · Redig</title>
+  <link rel="icon" href="/favicon.ico?v=redig-r-dot">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-logo" href="/" aria-label="Redig 首页"><img src="/assets/redig-wordmark.webp" width="310" height="128" alt="Redig"></a>
+      <nav class="site-nav" aria-label="栏目">
+        <a href="/research/" aria-current="location">研究目录</a>
+        <a href="/articles/">公众号文章</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <article>
+      <header>
+        <div class="article-info">
+          <div class="article-meta">
+            <time datetime="2026-12-16" aria-label="报告日期 2026年12月16日">2026.12.16</time>
+            <ul class="tags" aria-label="文章标签">
+              <li lang="en">Databricks</li>
+              <li lang="en">AI Agent</li>
+              <li lang="en">Gemini</li>
+            </ul>
+          </div>
+          <nav class="article-share" aria-label="分享这篇文章">
+            <a href="https://x.com/intent/post?text=Unity%20Ontology%EF%BC%9ADatabricks%20%E6%8A%8A%20AI%20%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B1%82%E7%9B%B4%E6%8E%A5%E6%90%AC%E8%BF%9B%E4%BA%86%E6%95%B0%E6%8D%AE%E7%9B%AE%E5%BD%95%0A%0Ahttps://redig.ai/research/unity-ontology/" target="_blank" rel="noopener noreferrer" title="分享到 X" aria-label="分享到 X（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#x"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://redig.ai/research/unity-ontology/" target="_blank" rel="noopener noreferrer" title="分享到 LinkedIn" aria-label="分享到 LinkedIn（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#linkedin"/></svg>
+            </a>
+          </nav>
+        </div>
+        <h1><span lang="en">Unity Ontology</span>：Databricks 把 AI 上下文层直接搬进了数据目录</h1>
+        <p class="summary">当多个 Agent 对「活跃客户」给出不同答案，谁来定口径？从 OntoRank 排序、MCP 工具和权限继承入手，比较 Unity Ontology 托管版与开源原型，解读 91% 的评测通过率。</p>
+      </header>
+      <p>2026 年 12 月 16 日，Databricks 发布 Unity Ontology。原来在 Genie 里积累的指标定义、业务规则和使用经验，现在可以经由 Unity Catalog 供其他 Agent 查询。业务团队在一处修订口径，接入的 Agent 就能在下一次检索时找到更新后的定义。<a href="https://www.databricks.com/company/newsroom/press-releases/databricks-introduces-unity-ontology-open-governed-context-every">发布公告</a>确认，原有 Genie Ontology 中的上下文可以沿用。</p>
+      <dl class="metric-strip">
+        <div>
+          <dt>$2,360 亿</dt>
+          <dd>Databricks 以这一估值融资 40 亿美元，用于推进 Genie 和 Unity Ontology 等项目。公司披露，年化收入（revenue run-rate）已超过 80 亿美元。<a href="https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-8-billion-revenue-run-rate-growing-70-year">融资公告</a></dd>
+        </div>
+        <div>
+          <dt>5 个 MCP 工具</dt>
+          <dd>3 个用于发现和读取知识，另 2 个用于反馈和起草。只有获得授权的人才能发布草稿。</dd>
+        </div>
+        <div>
+          <dt>UC 1.0 计划</dt>
+          <dd>开源项目计划在这个版本交付 Unity Ontology。目前可试用 <a href="https://github.com/unitycatalog/unitycatalog"><code>ontology</code> 分支原型</a>。</dd>
+        </div>
+      </dl>
+
+      <section>
+        <h2>为什么把业务口径放进 Unity Catalog</h2>
+        <p>销售团队问“上个月有多少活跃客户”，一个 Agent 根据登录日志计算，另一个沿用财务看板，只统计有付费订单的客户。两个查询都能正确执行，结果却无法比较。如果财务后来又决定排除测试账户，谁来保证每个 Agent 都拿到了新规则？</p>
+        <p>Databricks 在<a href="https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai">发布文章</a>中引用自家 AI Index 的数据，75% 的企业已使用至少两种 AI 模型或 Agent 框架，50% 使用至少三种。每个团队把定义分别写进提示词、技能、记忆和工具配置，修改一条业务规则就可能要同步好几个地方。</p>
+        <p>独立的语义层还需要处理权限同步。员工失去查看某张看板的权限后，如果另一套知识库仍保留从看板提取的规则，Agent 就可能继续引用它。Unity Ontology 把知识和数据放进同一个目录，复用业务域、标签和权限检查。<strong>这种继承对来自外部系统的知识有例外。</strong>下文会分别讨论内部资产和外部来源。</p>
+        <figure>
+          <div class="fig-title">Modeled 与 Learned 双层知识在 Unity Catalog 内经 OntoRank 汇总，通过 MCP 与外部 Agent 双向闭环</div>
+          <a class="img-wrap" href="./architecture.jpg" aria-label="查看 Unity Ontology 架构原图">
+            <img src="./architecture.jpg" width="2720" height="1530" alt="业务域、知识页和指标与从 SQL、看板和文档学到的片段在 Unity Catalog 汇合，经 OntoRank 排序后通过 MCP 提供给 Agent。人审核草稿后，新规则回到建模知识层。">
+          </a>
+          <figcaption>架构示意基于 Databricks 官方博客与 Unity Catalog OSS 文档整理。Agent 写入的新规则以草稿形式进入人工审核流程。点击图片可查看<a href="https://share.gemini.google/GgfojqMmkjRu">原报告</a>中的高清架构图。</figcaption>
+        </figure>
+      </section>
+
+      <section class="grid-12">
+        <div class="col-4">
+          <h2>两层知识如何分工，OntoRank 如何处理冲突</h2>
+          <p>一家企业通常有成千上万条查询，却只有一部分指标需要财务或业务负责人逐条确认。Unity Ontology 让团队先建模那些必须算对的概念，再从日常工作中提取其余线索。</p>
+          <div class="accent-rule">
+            <p>核心指标由人建模，其余上下文从日常使用中学习。两者冲突时，OntoRank 优先采用团队确认的定义。</p>
+          </div>
+        </div>
+        <div class="col-8 dl-stack">
+          <div>
+            <h3>Modeled Knowledge，团队确认的业务定义</h3>
+            <p>团队按业务域（Domain）和子域组织资产，在知识页（Page）里记录术语、别名、适用范围和例外，在指标视图（Metric View）里定义计算逻辑，并标记经过认证的资产。以净收入留存率（NRR）为例，知识页说明某笔剥离业务从哪一季度起排除，指标视图则提供计算所需的度量和维度。</p>
+            <p>开源原型还提供<a href="https://github.com/unitycatalog/unitycatalog/blob/ontology/docs/usage/ontology.md#typed-pages">类型化页面</a>。它可以把“客户”这个类映射到客户表，把“是否为测试账户”这个属性映射到字段，再用关系描述订单与客户之间的多对一关联。</p>
+          </div>
+          <div>
+            <h3>Learned Knowledge，从实际使用中提取的线索</h3>
+            <p>托管版会从 SQL 历史、看板、指标视图、Notebook 和 Agent 交互中提取知识片段（Snippet）。dbt 在 Databricks 上执行的查询也能留下线索。系统还可以从 Power BI 等外部工具引入业务定义。每条片段保留出处，使用者可以追溯到产生它的资产。</p>
+            <p>这些片段不能直接手工修改。假如某个看板一直把测试客户算进去，应修正源看板，或者把正确规则写成受治理的知识页。开源原型允许管理员把片段提升为草稿，再交给业务负责人审核。</p>
+          </div>
+          <div>
+            <h3>OntoRank、Unity Search 和 Unity Gateway</h3>
+            <p>遇到冲突时，OntoRank 优先采用团队明确建模的定义，并参考认证状态、使用热度和作者等信号排序。如果已有财务部门确认的 NRR 定义，一条频繁运行的临时 SQL 也很难取代它。证据不足时，Agent 仍可能需要向使用者追问。<a href="https://docs.databricks.com/gcp/en/unity-ontology/">官方文档</a>说明了这种优先级。</p>
+            <p>要查到规则背后的原始合同或工单，Agent 还可以使用 Unity Search（原 Genie Search），它会把 Google Drive、SharePoint、Confluence、Jira 等来源的文档和访问权限一起索引。需要实时调用外部系统时，Unity Gateway 负责管理连接、执行策略、审计调用并跟踪用量和成本。<a href="https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai">三者的职责划分</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="full-band">
+        <h2>通过 MCP 实现 Agent 双向闭环与 Context as Code</h2>
+        <p>托管版通过 Genie One MCP Server 提供本体工具。开源版在 Unity Catalog 内提供 Streamable HTTP 端点 <code>/api/2.1/unity-catalog/mcp/ontology</code>。兼容 MCP 的客户端可以按调用者身份检索知识，再用自己的模型和工具完成推理与计算。</p>
+        <figure>
+          <div class="fig-title">5 个标准 MCP 工具将“检索—引用—反馈—起草—人工发布”串成受控闭环</div>
+          <input class="zoom" id="zoom-mcp" type="checkbox" aria-label="放大图表">
+          <label for="zoom-mcp"><span>放大图表</span><span>显示全图</span></label>
+          <div class="chart-viewport" tabindex="0" role="region" aria-label="放大后可横向滚动查看图表">
+            <svg class="svg-chart" viewBox="0 0 700 380" role="img" aria-label="Unity Ontology 5 个 MCP 工具的双向交互闭环示意图">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA"></path>
+                </marker>
+                <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2DD4BF"></path>
+                </marker>
+              </defs>
+
+              <!-- Top Row: Read Path (Steps 1 -> 2 -> 3) -->
+              <text x="20" y="34" fill="#CBD5E1" font-family="JetBrains Mono, monospace" font-size="13">读取与上下文检索路径（按调用者权限实时过滤）</text>
+
+              <g class="mcp-node">
+                <title>1. ontology_list_domains / ontology_search：列出可访问业务域并检索经 OntoRank 排序的 Snippets 与 Pages</title>
+                <rect x="20" y="54" width="200" height="86" rx="4" fill="#1E293B" stroke="#60A5FA" stroke-width="1.5"></rect>
+                <text x="34" y="80" fill="#60A5FA" font-family="JetBrains Mono, monospace" font-size="13">01 · 发现与检索</text>
+                <text x="34" y="104" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="14">ontology_search</text>
+                <text x="34" y="126" fill="#CBD5E1" font-family="JetBrains Mono, monospace" font-size="12">ontology_list_domains</text>
+              </g>
+
+              <line x1="220" y1="97" x2="250" y2="97" stroke="#60A5FA" stroke-width="1.8" marker-end="url(#arrow-blue)"></line>
+
+              <g class="mcp-node">
+                <title>2. ontology_get_asset_info：读取完整 Page 正文、数据表结构或 Notebook 详情</title>
+                <rect x="256" y="54" width="196" height="86" rx="4" fill="#1E293B" stroke="#60A5FA" stroke-width="1.5"></rect>
+                <text x="270" y="80" fill="#60A5FA" font-family="JetBrains Mono, monospace" font-size="13">02 · 精读资产</text>
+                <text x="270" y="104" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="13">ontology_get_asset_info</text>
+                <text x="270" y="126" fill="#CBD5E1" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13">读取 Page / 表 / 看板详情</text>
+              </g>
+
+              <line x1="452" y1="97" x2="482" y2="97" stroke="#60A5FA" stroke-width="1.8" marker-end="url(#arrow-blue)"></line>
+
+              <g class="mcp-node">
+                <title>3. Agent 推理作答并附带来源引用</title>
+                <rect x="488" y="54" width="192" height="86" rx="4" fill="#1E293B" stroke="#E2E8F0" stroke-width="1.5"></rect>
+                <text x="502" y="80" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="13">03 · 推理作答</text>
+                <text x="502" y="104" fill="#F8FAFC" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="15" font-weight="600">AI Agent 执行任务</text>
+                <text x="502" y="126" fill="#CBD5E1" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13">按统一口径回答并溯源引用</text>
+              </g>
+
+              <!-- Vertical Turn Arrow -->
+              <path d="M 584 140 L 584 226 L 560 226" fill="none" stroke="#2DD4BF" stroke-width="1.8" marker-end="url(#arrow-teal)"></path>
+
+              <!-- Bottom Row: Feedback & Contribution Path -->
+              <text x="20" y="210" fill="#CBD5E1" font-family="JetBrains Mono, monospace" font-size="13">反馈与知识沉淀路径（只读策略下自动禁用写入工具）</text>
+
+              <g class="mcp-node">
+                <title>4. ontology_submit_feedback &amp; ontology_create_page：回传引用有用性，或将新规则保存为草稿页</title>
+                <rect x="330" y="226" width="224" height="92" rx="4" fill="#1E293B" stroke="#2DD4BF" stroke-width="1.5"></rect>
+                <text x="344" y="252" fill="#2DD4BF" font-family="JetBrains Mono, monospace" font-size="13">04 · 反馈与起草</text>
+                <text x="344" y="276" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="13">ontology_submit_feedback</text>
+                <text x="344" y="299" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="13">ontology_create_page</text>
+              </g>
+
+              <line x1="330" y1="272" x2="294" y2="272" stroke="#2DD4BF" stroke-width="1.8" marker-end="url(#arrow-teal)"></line>
+
+              <g class="mcp-node">
+                <title>5. Ontology Manager 人工审核队列：Domain/Page Steward 审核编辑后发布为权威知识</title>
+                <rect x="20" y="226" width="268" height="92" rx="4" fill="#1E293B" stroke="#2DD4BF" stroke-width="1.5"></rect>
+                <text x="34" y="252" fill="#2DD4BF" font-family="JetBrains Mono, monospace" font-size="13">05 · 人类审核与发布</text>
+                <text x="34" y="276" fill="#F8FAFC" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="15" font-weight="600">Ontology Manager 审核队列</text>
+                <text x="34" y="300" fill="#CBD5E1" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13">草稿发布后对有权限的用户可见</text>
+              </g>
+
+              <!-- Return loop up to Step 01 -->
+              <path d="M 120 226 L 120 215 M 120 193 L 120 148" fill="none" stroke="#2DD4BF" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-teal)"></path>
+
+              <text x="20" y="358" fill="#CBD5E1" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13">悬停各节点可查看工具说明。虚线表示已发布规则重新进入获授权 Agent 的检索范围。</text>
+            </svg>
+          </div>
+          <figcaption>参见 <a href="https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology">Databricks 的五个工具说明</a>和<a href="https://github.com/unitycatalog/unitycatalog/blob/ontology/docs/usage/ontology.md#a-worked-agent-session">开源项目的完整调用示例</a>。</figcaption>
+        </figure>
+        <details>
+          <summary>调用示例 · Agent 如何计算上月流失客户数</summary>
+          <ol>
+            <li><strong>发现业务域和候选定义</strong> <code>ontology_list_domains</code> 列出当前身份可见的业务域。<code>ontology_search</code> 在其中搜索“客户流失”，返回匹配的片段和知识页摘要。</li>
+            <li><strong>核对知识页和底层资产</strong> <code>ontology_get_asset_info</code> 读取知识页正文或资产详情。Agent 找到“排除测试账户”这一条，再核对客户表里对应的字段。</li>
+            <li><strong>计算结果并引用依据</strong> Agent 用另行授权的 SQL 工具执行查询，在回答中给出统计时间、排除条件和定义出处。五个本体工具本身不执行这次业务查询。</li>
+            <li><strong>反馈检索质量，提交规则草稿</strong> <code>ontology_submit_feedback</code> 反馈哪些检索结果有帮助。若业务人员补充一条新规则，Agent 可用 <code>ontology_create_page</code> 在有权限的域内创建草稿。两项操作彼此独立，托管版的只读策略会同时禁用它们。</li>
+            <li><strong>人工审核，发布后供下次检索</strong> 页面管理者或策展人检查规则的生效日期、适用范围与既有口径，修改并发布。后续具备该域访问权限的 Agent 就能引用它。MCP 工具没有直接发布页面的能力。</li>
+          </ol>
+        </details>
+        <div class="band-subgrid">
+          <div>
+            <h3>Ontology Manager（现已 GA）</h3>
+            <p>已经正式可用的 <a href="https://docs.databricks.com/aws/en/unity-ontology/ontology-manager">Ontology Manager</a> 按域展示知识和来源，支持用 Genie Code 起草业务域和页面，并集中审核草稿。管理者可以对比过去 30 天内 Genie One 检索某个域的对话数，以及最终引用该域内容的对话数。如果检索频繁、引用很少，值得检查是否缺少被认可的定义，或旧片段是否干扰了判断。</p>
+          </div>
+          <div>
+            <h3>Ontology as Code（管理 API）</h3>
+            <p>财务团队可以把 NRR 定义维护在 Git 仓库的 Markdown 文件里，通过 Pull Request 审阅变更。Databricks 的<a href="https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai">管理 API 示例</a>使用 <code>POST /api/2.0/knowledge/pages</code> 创建状态为 <code>DRAFT</code> 的页面。团队可以在部署流程中分别控制草稿同步与正式发布，保留每次修改的理由和审批记录。</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>开源原型与托管版的能力边界</h2>
+        <p>截至 2026 年 12 月 16 日，Databricks 已经开放核心数据模型、管理接口、连接器接入接口和 MCP 工具。<a href="https://github.com/unitycatalog/unitycatalog">Unity Catalog 的 README</a> 把当前实现标为原型，代码位于采用 Apache 2.0 许可的 <code>ontology</code> 分支，计划随 1.0 版本交付。要估算自建成本，还需要看数据怎么进入系统，以及谁负责持续更新。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="托管版与开源原型对照表">
+          <table>
+            <caption class="visually-hidden">表 1　Unity Ontology 托管版与开源原型对比</caption>
+            <thead>
+              <tr><th scope="col">能力维度</th><th scope="col">Databricks 托管版</th><th scope="col">Unity Catalog OSS（ontology 分支原型）</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">数据模型与 API</th>
+                <td>业务域、子域、知识页、指标视图、知识片段和管理 API。</td>
+                <td>扁平业务域、普通页、类型化页面、知识片段及批量接入 API。</td>
+              </tr>
+              <tr>
+                <th scope="row">知识获取方式</th>
+                <td>从平台内的查询、看板和交互中持续学习，也能接入外部知识源。</td>
+                <td>使用连接器或批量 API 同步 Wiki、术语表或 Markdown。团队自行安排同步与更新。</td>
+              </tr>
+              <tr>
+                <th scope="row">控制平面 UI</th>
+                <td>Ontology Manager 支持 Genie Code 辅助起草、集中审核和使用情况分析。</td>
+                <td>轻量管理界面，可浏览域图谱、页面及片段。</td>
+              </tr>
+              <tr>
+                <th scope="row">Agent 接入与治理</th>
+                <td>通过 Genie One 提供 MCP 工具，Unity Gateway 可管理策略、审计与成本。</td>
+                <td>内置 Streamable HTTP 端点，提供同名的五个工具。反馈工具只记录日志，不持久保存反馈数据。</td>
+              </tr>
+              <tr>
+                <th scope="row">开放标准互通</th>
+                <td>发布博客列出 RDF、OWL、OKF，Apache Ossie 的可用时间在不同公告中表述不一。</td>
+                <td>支持导入 RDF / OWL 的 Turtle、N-Triples、RDF/XML 和 JSON-LD 格式，导出 Turtle / OWL。OKF 和 Ossie 仍在规划中。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>开放标准需要分版本核对。</strong>2026 年 6 月，Google Cloud 团队提出 <a href="https://okf.md/faq/">Open Knowledge Format（OKF）</a>，用 Markdown 正文和 YAML 元数据组织知识。Databricks 的<a href="https://www.databricks.com/company/newsroom/press-releases/databricks-introduces-unity-ontology-open-governed-context-every">新闻稿</a>把 Apache Ossie 与 RDF、OWL、OKF 并列为已支持的标准，<a href="https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai">同日的发布博客</a>仍将 Ossie 标为即将推出。托管版的 Ossie 支持尚未核实。开源分支则以<a href="https://github.com/unitycatalog/unitycatalog/blob/ontology/docs/usage/ontology.md#how-knowledge-flows">导入导出说明</a>为准。</p>
+      </section>
+
+      <section>
+        <h2>91% 的通过率说明了什么</h2>
+        <p>Databricks 在 12 月发布文章里引用的数字，来自 11 月 11 日公布的<a href="https://www.databricks.com/blog/genie-genie-ontology-delivers-16-accuracy-less-half-tokens">企业数据 Agent 基准测试</a>。Databricks 与 Turing 为一家虚构的英国能源公司构建了工作区。除了表格，解题还需要查阅 Notebook、看板、历史 SQL 和业务文档。三个系统在同一个工作区回答相同问题，每题各跑五次，满足评分规则的运行才计为通过。</p>
+        <figure>
+          <div class="fig-title">Databricks 与 Turing 企业评测中，Genie + Genie Ontology 的运行通过率为 91%</div>
+          <input class="zoom" id="zoom-benchmark" type="checkbox" aria-label="放大图表">
+          <label for="zoom-benchmark"><span>放大图表</span><span>显示全图</span></label>
+          <div class="chart-viewport" tabindex="0" role="region" aria-label="放大后可横向滚动查看图表">
+            <svg class="svg-chart" viewBox="0 0 680 360" role="img" aria-label="Databricks 与 Turing 企业基准测试运行通过率对比柱状图：Genie + Genie Ontology 91%，前沿 Agent B 58%，前沿 Agent A 45%">
+              <!-- Subtle vertical gridlines (0%, 25%, 50%, 75%, 100%) mapped from x=210 to x=590 (width=380) -->
+              <line x1="210" y1="40" x2="210" y2="278" stroke="#111827" stroke-width="1.2"></line>
+              <line x1="305" y1="40" x2="305" y2="278" stroke="#E5E7EB" stroke-width="1"></line>
+              <line x1="400" y1="40" x2="400" y2="278" stroke="#E5E7EB" stroke-width="1"></line>
+              <line x1="495" y1="40" x2="495" y2="278" stroke="#E5E7EB" stroke-width="1"></line>
+              <line x1="590" y1="40" x2="590" y2="278" stroke="#E5E7EB" stroke-width="1"></line>
+
+              <!-- Axis ticks -->
+              <text x="210" y="302" text-anchor="middle" fill="#4B5563" font-family="JetBrains Mono, monospace" font-size="13">0%</text>
+              <text x="305" y="302" text-anchor="middle" fill="#4B5563" font-family="JetBrains Mono, monospace" font-size="13">25%</text>
+              <text x="400" y="302" text-anchor="middle" fill="#4B5563" font-family="JetBrains Mono, monospace" font-size="13">50%</text>
+              <text x="495" y="302" text-anchor="middle" fill="#4B5563" font-family="JetBrains Mono, monospace" font-size="13">75%</text>
+              <text x="590" y="302" text-anchor="middle" fill="#4B5563" font-family="JetBrains Mono, monospace" font-size="13">100%</text>
+
+              <!-- Bar 1: Genie + Genie Ontology (91% -> 345.8px) -->
+              <g class="bar-group">
+                <title>Genie + Genie Ontology：91% 运行通过率，且 Token 消耗不到对比基线的一半（Databricks-Turing 基准）</title>
+                <text x="196" y="88" text-anchor="end" fill="#111827" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="15" font-weight="600">Genie + Genie Ontology</text>
+                <rect x="210" y="64" width="346" height="38" fill="#1D4ED8"></rect>
+                <text x="568" y="89" fill="#1E3A8A" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">91%</text>
+                <text x="222" y="88" fill="#FFFFFF" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" font-weight="500">Token 消耗 &lt; 50%</text>
+              </g>
+
+              <!-- Bar 2: Frontier Agent B (58% -> 220.4px) -->
+              <g class="bar-group">
+                <title>前沿 Agent 基线 B：58% 运行通过率（未公开具体模型名称）</title>
+                <text x="196" y="164" text-anchor="end" fill="#374151" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="15">未命名 Frontier Agent B</text>
+                <rect x="210" y="140" width="220" height="38" fill="#9CA3AF"></rect>
+                <text x="442" y="165" fill="#374151" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="600">58%</text>
+              </g>
+
+              <!-- Bar 3: Frontier Agent A (45% -> 171px) -->
+              <g class="bar-group">
+                <title>前沿 Agent 基线 A：45% 运行通过率（未公开具体模型名称）</title>
+                <text x="196" y="240" text-anchor="end" fill="#374151" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="15">未命名 Frontier Agent A</text>
+                <rect x="210" y="216" width="171" height="38" fill="#D1D5DB"></rect>
+                <text x="393" y="241" fill="#374151" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="600">45%</text>
+              </g>
+
+              <text x="210" y="338" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13">横轴表示运行通过率（%）。数据来自 Databricks 与 Turing 的企业评测。</text>
+            </svg>
+          </div>
+          <figcaption>图中数据来自前代 Genie Ontology 的评测。“Token 消耗 &lt; 50%”指 Genie 的平均用量低于两个对照系统各自的一半。本次开源原型未参与评测。</figcaption>
+        </figure>
+        <details class="results">
+          <summary>查看每次运行的平均耗时和 Token 用量</summary>
+          <table>
+            <thead>
+              <tr><th scope="col">系统</th><th scope="col">通过率</th><th scope="col">平均耗时</th><th scope="col">平均 Token</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Genie + Genie Ontology</th>
+                <td>91%</td>
+                <td>100.3 秒</td><td>431,829</td>
+              </tr>
+              <tr>
+                <th scope="row">Agent B</th>
+                <td>58%</td>
+                <td>306.5 秒</td><td>1,051,070</td>
+              </tr>
+              <tr>
+                <th scope="row">Agent A</th>
+                <td>45%</td>
+                <td>434.6 秒</td><td>889,019</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>Databricks 未披露 Agent A、B 的具体名称。</p>
+        </details>
+        <p>Genie 的通过率分别领先 33 和 46 个百分点，平均 Token 用量低于两个对照系统各自的一半。但 Genie 在平台内原生运行，另外两个 Agent 使用的工具集明确排除了 Genie MCP。<strong>这组数据衡量的是三套系统在这批任务上的表现。</strong>它无法单独量化本体层的贡献，也不能用来预测开源原型部署后的通过率。</p>
+        <p>原评测提供了任务示例、评分方法和联系客户团队复跑的途径。本文未独立复现。团队自行评估时，可以固定模型、工具和权限，针对同一组真实问题比较接入前后的结果，单独记录业务口径错误、引用缺失和计算错误。</p>
+
+        <div class="tradeoff-grid">
+          <div class="tradeoff-col">
+            <h3>权限治理的三个边界</h3>
+            <ul>
+              <li><strong>内部资产。</strong>托管版的每次 MCP 调用使用调用者或服务主体的身份。来自内部资产的片段受 Unity Catalog 权限约束。若多个用户共用一个服务主体，要检查该主体实际能读取什么。<a href="https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology">调用者与权限</a></li>
+              <li><strong>外部知识源。</strong>按 <a href="https://docs.databricks.com/gcp/en/unity-ontology/">Databricks 文档</a>，从 Power BI 等外部知识源导入的片段目前对账户内所有用户可见，不继承源工具里的细粒度访问权限。这个限制与 Unity Search 的文档索引是两条不同的路径。接入前应先筛选允许全账户共享的定义。</li>
+              <li><strong>加密要求。</strong>Ontology Snippets 暂不支持客户自管密钥（CMK）。有此要求的团队需要先确定哪些内容允许进入片段层。<a href="https://docs.databricks.com/gcp/en/unity-ontology/#limitations">产品限制</a></li>
+              <li><strong>开源页面。</strong>开源原型还需单独检查页面正文与链接的权限。按<a href="https://github.com/unitycatalog/unitycatalog/blob/ontology/docs/usage/ontology.md#how-access-works">开源访问规则</a>，读者看不到无权访问的表链接，但页面正文的可见性由页面状态和所在域决定。把受限数据直接抄进公开定义，隐藏链接也无法保护这段文字。</li>
+            </ul>
+          </div>
+          <div class="tradeoff-col">
+            <h3>工程团队如何选型</h3>
+            <ul>
+              <li><strong>已有 Unity Catalog 的团队。</strong>可以从一个争议多、定义清楚的指标入手，例如“流失客户”。先让两个 Agent 各自查到同一条正式定义，再用不同身份核对引用范围。这样既能检查口径是否一致，也能发现权限边界上的问题。</li>
+              <li><strong>目录绑定成本。</strong>已有独立数据目录的团队，则需要估算双向同步、权限映射和日常审核的成本。开源版允许知识引用目录之外的数据，但页面、域和权限判断依然依赖 Unity Catalog。</li>
+              <li><strong>轻量方案。</strong>若眼下只需共享少量业务定义，可以先用 Git 维护 OKF 文档，或沿用 OpenMetadata、DataHub 等现有目录，等到确实需要统一检索和审核流程时再评估迁移。</li>
+            </ul>
+          </div>
+        </div>
+        <blockquote>
+          <p>选型时，拿一条会变化的业务规则做测试。定义改了，哪些 Agent 能读到新版？权限收回后，谁还能看到旧片段？这两个问题，比接入了多少个工具更能检验上下文层的价值。</p>
+          <footer>架构评估小结 · 截至 2026 年 12 月 16 日公开资料</footer>
+        </blockquote>
+      </section>
+
+      <footer>
+        <h2>参考来源</h2>
+        <p>根据 <a href="https://share.gemini.google/GgfojqMmkjRu">Gemini 原报告《Unity Ontology 技术调研》</a>整理。资料截至 2026 年 12 月 16 日，评测口径及版本差异依据下列一手资料补充。</p>
+        <ol>
+          <li>Databricks · <a href="https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai">Unity Ontology 发布博客</a>、<a href="https://www.databricks.com/company/newsroom/press-releases/databricks-introduces-unity-ontology-open-governed-context-every">产品新闻稿</a>及<a href="https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-8-billion-revenue-run-rate-growing-70-year">融资与收入公告</a></li>
+          <li>Databricks · <a href="https://docs.databricks.com/gcp/en/unity-ontology/">知识模型与限制</a>、<a href="https://docs.databricks.com/aws/en/agents/mcp-tools/unity-ontology">Unity Ontology MCP 工具</a>、<a href="https://docs.databricks.com/aws/en/unity-ontology/ontology-manager">Ontology Manager</a></li>
+          <li>Unity Catalog · <a href="https://github.com/unitycatalog/unitycatalog">开源项目与版本计划</a>、<a href="https://github.com/unitycatalog/unitycatalog/blob/ontology/docs/usage/ontology.md">ontology 分支技术文档</a></li>
+          <li>Databricks · <a href="https://www.databricks.com/blog/genie-genie-ontology-delivers-16-accuracy-less-half-tokens">Genie 与 Turing 企业评测的方法与结果</a></li>
+          <li>Open Knowledge Format · <a href="https://okf.md/faq/">OKF 规范与背景</a></li>
+          <li>原报告补充资料 · <a href="https://www.tradingview.com/news/gurufocus:769f36b29094b:0-databricks-valuation-hits-236-billion-as-run-rate-tops-8-billion/">GuruFocus 融资报道</a>、<a href="https://explainx.ai/blog/databricks-unity-ontology-open-source-unity-catalog-mcp-agents-context-layer-december-2026">explainx.ai 技术分析</a></li>
+        </ol>
+        <div class="back"><a href="/research/">← 研究目录</a><a href="#top">回到顶部 ↑</a></div>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
