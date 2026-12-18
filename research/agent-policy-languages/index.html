@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="两个 Agent 都有下单权限，预算却只够花一次。从一笔采购看开源策略语言如何表达授权、风险与状态，再用 Cedar 和 Codel 的执行记录检验各自的边界。">
+  <meta name="theme-color" content="#eeede9">
+  <title>从 Cedar 到 Codel：风控、安全与 Agent 治理的策略语言 · Redig</title>
+  <link rel="icon" href="/favicon.ico?v=redig-r-dot">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-logo" href="/" aria-label="Redig 首页"><img src="/assets/redig-wordmark.webp" width="310" height="128" alt="Redig"></a>
+      <nav class="site-nav" aria-label="栏目">
+        <a href="/research/" aria-current="location">研究目录</a>
+        <a href="/articles/">公众号文章</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <article>
+      <header>
+        <div class="article-info">
+          <div class="article-meta">
+            <time datetime="2026-12-17" aria-label="发布日期 2026年12月17日">2026.12.17</time>
+            <ul class="tags" aria-label="文章标签">
+              <li lang="en">AI Agent</li>
+              <li lang="en">Cedar</li>
+              <li lang="en">Codel</li>
+            </ul>
+          </div>
+          <nav class="article-share" aria-label="分享这篇文章">
+            <a href="https://x.com/intent/post?text=%E4%BB%8E%20Cedar%20%E5%88%B0%20Codel%EF%BC%9A%E9%A3%8E%E6%8E%A7%E3%80%81%E5%AE%89%E5%85%A8%E4%B8%8E%20Agent%20%E6%B2%BB%E7%90%86%E7%9A%84%E7%AD%96%E7%95%A5%E8%AF%AD%E8%A8%80%0A%0Ahttps://redig.ai/research/agent-policy-languages/" target="_blank" rel="noopener noreferrer" title="分享到 X" aria-label="分享到 X（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#x"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://redig.ai/research/agent-policy-languages/" target="_blank" rel="noopener noreferrer" title="分享到 LinkedIn" aria-label="分享到 LinkedIn（在新标签页打开）">
+              <svg aria-hidden="true" width="18" height="18"><use href="/assets/share.svg#linkedin"/></svg>
+            </a>
+          </nav>
+        </div>
+        <h1><span>从 Cedar 到 Codel</span>：风控、安全与 Agent 治理的策略语言</h1>
+        <p class="summary">两个 Agent 都有下单权限，预算却只够花一次。从一笔采购看开源策略语言如何表达授权、风险与状态，再用 Cedar 和 Codel 的执行记录检验各自的边界。</p>
+      </header>
+      <p class="lead">项目还剩 1,500 元。采购助手 A 要买一台显示器，助手 B 要订一批办公用品。两张订单各 1,500 元，都经过用户确认。它们同时提交，谁该拿到最后这笔预算？</p>
+      <p>先看三个动词。<strong>允许提交</strong>描述调用者的权限，<strong>预留额度</strong>要改变下一笔请求能看到的余额，<strong>提交订单</strong>还要跨过采购系统的边界。只存一个 <code>allow = true</code>，事后很难解释第二笔订单为什么也成功了。</p>
+      <nav class="guide" aria-label="文章章节">
+        <a href="#landscape">01　开源项目</a><a href="#cedar">02　授权语义</a><a href="#author">03　Agent 写策略</a><a href="#codel">04　Codel 实验</a><a href="#runtime">05　运行时</a><a href="#choice">06　选型</a>
+      </nav>
+      <section id="landscape">
+        <h2>从一笔订单看策略语言的分工</h2>
+        <p>风控团队问这笔钱该不该花，安全团队问谁有权花，Agent 平台还要知道谁委托了谁、委托持续多久、能否再交给另一个 Agent。同一个金额字段，在三个问题里承担不同的职责。</p>
+        <p>例如，用户只授权了 1,000 元，这时 1,500 元的请求已经越权。如果用户授权了 2,000 元，公司却要求单笔超过 1,000 元必须再次确认，系统应当保留请求，等待确认。若项目只剩 900 元，即使确认也无法解决预算不足。三条规则看上去都像 <code>amount &gt; limit</code>，触发后的处理却截然不同。</p>
+        <div class="wide">
+          <table>
+            <caption>开源项目按决策任务划分</caption>
+            <thead><tr><th>任务</th><th>语言与项目</th><th>在采购场景中怎么用</th><th>下一步交给谁</th></tr></thead>
+            <tbody>
+              <tr><th>嵌入条件</th><td><a href="https://cel.dev/overview/cel-overview">CEL</a> · <a href="https://github.com/cel-rust/cel-rust">cel-rust</a></td><td>把“金额超过确认线”编译成表达式，在网关对已提供的变量求值。</td><td>宿主决定变量来源、失败处理和确认流程。</td></tr>
+              <tr><th>关系授权</th><td><a href="https://openfga.dev/docs/concepts">OpenFGA</a></td><td>用关系元组表达团队成员、项目归属和预算管理权，检查用户是否经团队获得权限。</td><td>调用方处理关系更新时效和交易状态。<a href="https://openfga.dev/docs/modeling/conditions">条件元组</a>也能附加动态约束。</td></tr>
+              <tr><th>请求授权</th><td><a href="https://github.com/cedar-policy/cedar">Cedar</a></td><td>在主体、操作、资源和上下文上执行许可与禁止规则，停用账号即使有委托也被拒绝。</td><td>执行点提供实体和可信上下文，落实允许或拒绝。</td></tr>
+              <tr><th>通用策略</th><td><a href="https://www.openpolicyagent.org/docs/policy-language">OPA / Rego</a> · <a href="https://github.com/microsoft/regorus">Regorus</a></td><td>从结构化请求和策略数据推导违规项集合，也能返回含理由和处置建议的对象。Regorus 是 Rust 的 Rego 实现。</td><td>团队定义输出契约和冲突处理。更换运行时前要核对内置函数与扩展。</td></tr>
+              <tr><th>业务规则</th><td><a href="https://github.com/gorules/zen">GoRules ZEN</a></td><td>把品类、金额、供应商等级放进决策表，用决策图连接多个步骤，让运营和开发一起审阅。</td><td>流程集成方决定命中多行如何处理、谁负责预留和回滚。</td></tr>
+              <tr><th>风险信号</th><td><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/">Flink CEP</a></td><td>在事件流中识别更换收款账户后短时间内连续采购的序列。</td><td>在线决策读取有时间戳的信号，处理迟到事件与过期结果。</td></tr>
+              <tr><th>安全检测</th><td><a href="https://github.com/SigmaHQ/sigma">Sigma</a> · <a href="https://falco.org/docs/concepts/rules/">Falco</a></td><td>Sigma 描述可移植的日志检测条件。Falco 从运行时事件发现采购容器异常启动进程。</td><td>响应系统把告警关联到会话或工作负载，再决定隔离或撤销权限。</td></tr>
+              <tr><th>Agent 行为</th><td><a href="https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/how-it-works">NeMo Guardrails</a> · Colang</td><td>约束对话和工具调用前后的流程，检查输入、检索内容与输出。</td><td>工具服务仍要独立认证调用者、校验参数并控制数据外发。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>表里有语言、解释器、服务和流处理库。它们可以组合使用。团队若已有稳定的授权与账本系统，只缺一个可配置的阈值，嵌入 CEL 就够了。若审核人员关心上百个品类的费率是否遗漏了某个组合，决策表会比一串条件更容易检查。</p>
+        <h3>多条规则同时命中，听哪一条？</h3>
+        <p>供应商在白名单里，收款账号却在一小时前刚刚变更。第一条规则允许下单，第二条要求复核。把这两条规则照字面翻译到不同语言里，结果可能完全不同。</p>
+        <p>在 <a href="https://kie.apache.org/docs/10.0.x/drools/drools/DMN/index.html">Drools 支持的 DMN 决策表</a>中，采用 First 时，若白名单排在前面，就会先放行。改用 Collect 可以保留两条命中结果，再决定如何处置。<a href="https://www.openpolicyagent.org/docs/faq">Rego 中的 allow 和 deny</a> 只是规则名，作者需要明确写出最终如何组合它们。Cedar 可以禁止未经复核的提交，具体由谁复核、完成后怎样恢复订单，仍交给外层流程。</p>
+        <p>所以迁移策略时，我会先把“同时命中”“都没命中”“缺少一个字段”各写成一条测试。只测白名单和异常账号各自单独出现的情况，恰好会漏掉这个冲突。</p>
+        <p>另一个选择是把规则写成 <a href="https://rhai.rs/book/">Rhai</a> 或 <a href="https://github.com/rune-rs/rune">Rune</a> 脚本。灵活性很有价值，但审查者还要查宿主向脚本开放了什么函数。对于会由 Agent 自动修改的策略，我更愿意在合并前就看清它能读取哪些数据、最多触发哪些外部调用、哪些路径可能写入状态。</p>
+      </section>
+
+      <section id="cedar">
+        <h2>Cedar 如何回答“谁能动用这笔预算”</h2>
+        <p>先把账本放到一边。Cedar 将一次请求拆成四个部分，通常缩写为 PARC。下面以采购 Agent 为主体。网关先校验委托人的身份、委托范围、目标项目和有效期，再把结论传给策略。示例中用一个布尔值压缩了这些检查。</p>
+        <dl class="parc">
+          <div><dt>Principal · 主体</dt><dd>Agent::"buyer"</dd></div>
+          <div><dt>Action · 操作</dt><dd>Action::"submit"</dd></div>
+          <div><dt>Resource · 资源</dt><dd>Budget::"project_8"</dd></div>
+          <div><dt>Context · 上下文</dt><dd>delegated = true</dd></div>
+        </dl>
+        <div class="pair">
+          <pre aria-label="采购授权 Cedar 示例"><code>permit (
+  principal == Agent::&quot;buyer&quot;,
+  action == Action::&quot;submit&quot;,
+  resource == Budget::&quot;project_8&quot;
+) when { context.delegated };
+
+forbid (principal is Agent, action, resource)
+when { principal.suspended };</code></pre>
+          <div>
+            <h3>同一份策略，三次请求</h3>
+            <table class="small">
+              <thead><tr><th>有效委托</th><th>已停用</th><th>结果</th></tr></thead>
+              <tbody><tr><td>是</td><td>否</td><td>Allow</td></tr><tr><td>是</td><td>是</td><td>Deny</td></tr><tr><td>否</td><td>否</td><td>Deny</td></tr></tbody>
+            </table>
+            <p>第二行同时命中两条规则，<code>forbid</code> 优先。第三行没有命中任何许可，默认拒绝。交换两条策略的书写顺序，结果不变。</p>
+          </div>
+        </div>
+        <details>
+          <summary>复现授权与缺失字段测试 · Cedar WASM 4.16.0</summary>
+          <p>在空目录安装 <a href="https://github.com/cedar-policy/cedar/tree/v4.16.0/cedar-wasm">Cedar WASM 4.16.0</a>，将以下代码保存为 <code>purchase.cjs</code>，用 Node.js 运行。本文执行时 Schema 校验无错误，前三次返回依次为 allow、deny、deny。最后两次移除停用字段，对比调用时是否传入 Schema。</p>
+          <pre><code>npm install @cedar-policy/cedar-wasm@4.16.0
+node purchase.cjs</code></pre>
+          <pre><code>const cedar = require(&quot;@cedar-policy/cedar-wasm/nodejs&quot;);
+const schema = `
+entity Agent { suspended: Bool };
+entity Budget;
+action &quot;submit&quot; appliesTo {
+  principal: [Agent], resource: [Budget],
+  context: { delegated: Bool }
+};`;
+const policies = { staticPolicies: `
+permit (
+  principal == Agent::&quot;buyer&quot;,
+  action == Action::&quot;submit&quot;,
+  resource == Budget::&quot;project_8&quot;
+) when { context.delegated };
+
+forbid (principal is Agent, action, resource)
+when { principal.suspended };` };
+
+const principal = { type: &quot;Agent&quot;, id: &quot;buyer&quot; };
+const action = { type: &quot;Action&quot;, id: &quot;submit&quot; };
+const resource = { type: &quot;Budget&quot;, id: &quot;project_8&quot; };
+console.log(cedar.getCedarVersion(),cedar.validate({ schema, policies }));
+for (const [delegated, suspended] of [[true,false],[true,true],[false,false]]) {
+  const entities = [
+    { uid: principal, attrs: { suspended }, parents: [] },
+    { uid: resource, attrs: {}, parents: [] }
+  ];
+  const result = cedar.isAuthorized({
+    schema, policies, entities, principal, action, resource,
+    context: { delegated }
+  });
+  console.log(delegated, suspended, result.response?.decision ?? result);
+}
+
+const entities = [principal, resource].map(uid =&gt; ({ uid, attrs: {}, parents: [] }));
+for (const options of [{ schema }, {}]) {
+  const answer = cedar.isAuthorized({
+    ...options, policies, entities, principal, action, resource,
+    context: { delegated: true }
+  });
+  console.log(answer.type, answer.response?.decision,
+    answer.response?.diagnostics.errors ?? answer.errors);
+}</code></pre>
+        </details>
+        <p><strong>移除 suspended 字段后，结果分成了两种。</strong>保留有效委托，调用时传入 Schema，引擎报告实体缺少必填属性。调用时省略 Schema，同一请求返回 Allow，诊断信息则报告了缺失的属性。按 <a href="https://docs.cedarpolicy.com/auth/authorization.html">Cedar 的求值规则</a>，某条策略发生求值错误时会被跳过，并在诊断信息里报告。对资金操作，我会在入口拒绝不完整的身份数据，并让执行点检查诊断错误。单靠默认拒绝无法替代这两步。</p>
+        <figure id="figure-1">
+          <h3>Cedar 的运行时授权、离线分析与引擎验证</h3>
+          <input id="zoom-1" class="zoom" type="checkbox" aria-label="放大图 1">
+          <label for="zoom-1"><span>放大图表</span><span>显示全图</span></label>
+          <div class="chart" role="region" tabindex="0" aria-label="Cedar 的运行时授权、离线分析与引擎验证，放大后可横向滚动">
+            <svg class="viz svg-interactive" viewBox="0 0 700 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AWS Cedar 双轨架构图：上排为运行时授权流水线，下排为 SymCC 符号编译分析与 Lean 形式化验证">
+                    <defs>
+                      <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                        <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#2D333E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </marker>
+                      <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                        <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </marker>
+                    </defs>
+
+                    <!-- Subtle track labels -->
+                    <text x="16" y="24" font-family="Inter, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#4B5260">运行时授权路径</text>
+                    <text x="16" y="197" font-family="Inter, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#4B5260">离线分析与形式化验证闭环</text>
+
+                    <!-- Horizontal arrows row 1 -->
+                    <line x1="208" y1="80" x2="250" y2="80" stroke="#2D333E" stroke-width="1.5" marker-end="url(#arrow-ink)"></line>
+                    <line x1="442" y1="80" x2="484" y2="80" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-accent)"></line>
+
+                    <!-- Horizontal arrows row 2 -->
+                    <line x1="208" y1="256" x2="250" y2="256" stroke="#2D333E" stroke-width="1.5" marker-end="url(#arrow-ink)"></line>
+
+                    <!-- Vertical connector left: Input -> SymCC -->
+                    <line x1="112" y1="120" x2="112" y2="146" stroke="#4B5260" stroke-width="1.4" stroke-dasharray="4 3"></line>
+                    <rect x="66" y="150" width="92" height="24" rx="12" fill="#EEF2F7" stroke="none"></rect>
+                    <text x="112" y="166" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#2D333E">策略与模式输入</text>
+                    <line x1="112" y1="203" x2="112" y2="214" stroke="#4B5260" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-ink)"></line>
+
+                    <!-- Vertical connector right: Lean -> Rust Authorizer -->
+                    <line x1="588" y1="216" x2="588" y2="180" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 3"></line>
+                    <rect x="526" y="150" width="124" height="24" rx="12" fill="#EBF2FF" stroke="none"></rect>
+                    <text x="588" y="166" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="#1E40AF">DRT 差异化随机测试</text>
+                    <line x1="588" y1="146" x2="588" y2="122" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-accent)"></line>
+
+                    <!-- Row 1 Nodes -->
+                    <g class="hover-node">
+                      <title>PARC 四元组请求、DAG 实体存储、策略集与强类型 Schema</title>
+                      <rect x="16" y="42" width="192" height="76" rx="14" fill="#F4F6F9" stroke="#C5CED8" stroke-width="1.2"></rect>
+                      <text x="112" y="73" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#111318">策略与实体输入</text>
+                      <text x="112" y="96" text-anchor="middle" font-family="JetBrains Mono, Noto Sans SC, sans-serif" font-size="12.5" fill="#4B5260">PARC + DAG + Schema</text>
+                    </g>
+
+                    <g class="hover-node">
+                      <title>静态类型验证器拦截拼写与类型错误，Policy Slicing 按 Scope 索引过滤无关策略</title>
+                      <rect x="252" y="42" width="190" height="76" rx="14" fill="#F4F6F9" stroke="#C5CED8" stroke-width="1.2"></rect>
+                      <text x="347" y="73" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#111318">静态校验与策略切片</text>
+                      <text x="347" y="96" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#4B5260">Validator · Scope 索引</text>
+                    </g>
+
+                    <g class="hover-node">
+                      <title>Rust 评估引擎执行默认拒绝与 Forbid 绝对优先裁决，支持 TPE 部分求值</title>
+                      <rect x="486" y="42" width="198" height="76" rx="14" fill="#EBF2FF" stroke="#2563EB" stroke-width="1.6"></rect>
+                      <text x="585" y="73" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#1E40AF">Rust 授权评估引擎</text>
+                      <text x="585" y="96" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#1E40AF">默认拒绝 · Forbid 优先</text>
+                    </g>
+
+                    <!-- Row 2 Nodes -->
+                    <g class="hover-node">
+                      <title>cedar-policy-symcc 将策略与 Schema 编译为数学逻辑公式</title>
+                      <rect x="16" y="218" width="192" height="76" rx="14" fill="#FFFFFF" stroke="#9AA5B4" stroke-width="1.2"></rect>
+                      <text x="112" y="249" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#111318">SymCC 符号编译器</text>
+                      <text x="112" y="272" text-anchor="middle" font-family="JetBrains Mono, Noto Sans SC, sans-serif" font-size="12.5" fill="#4B5260">编译为 SMT-LIB 公式</text>
+                    </g>
+
+                    <g class="hover-node">
+                      <title>CVC5 求解器检测策略等价性、权限扩张、遮蔽 Permit 与矛盾条件，并生成反例</title>
+                      <rect x="252" y="218" width="190" height="76" rx="14" fill="#FFFFFF" stroke="#9AA5B4" stroke-width="1.2"></rect>
+                      <text x="347" y="249" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#111318">CVC5 求解与分析</text>
+                      <text x="347" y="272" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#4B5260">等价性 · 冲突 · 反例生成</text>
+                    </g>
+
+                    <g class="hover-node">
+                      <title>AWS 团队用 Lean 编写可执行形式化模型并证明安全属性</title>
+                      <rect x="486" y="218" width="198" height="76" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"></rect>
+                      <text x="585" y="249" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#115E59">Lean 形式化规范模型</text>
+                      <text x="585" y="272" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#115E59">数学证明语义与类型安全</text>
+                    </g>
+                  </svg>
+          </div>
+          <figcaption>图 1　原图将相关工具并列展示。Schema 验证可以在上线前完成，Lean 和求解器无需参与每次在线请求。</figcaption>
+        </figure>
+        <h3>三种验证，分别在验证什么</h3>
+        <p><strong>Schema 验证</strong>检查策略引用的实体、动作和属性类型。<strong>符号分析</strong>可以在支持的策略片段和给定 Schema 下，检验两套策略的允许集合是否相同，或寻找一条新增授权的反例。<strong>引擎验证</strong>则关注实现与语言语义是否一致。Cedar 团队维护 Lean 模型，结合证明和差异化随机测试来检验实现。</p>
+        <p>这三种验证都不能替业务方决定谁应该拥有预算。如果网关错把已过期的委托标成有效，策略依然可能严格按照错误的输入放行。参见 <a href="https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies/">Cedar Analysis</a> 和 <a href="https://lean-lang.org/use-cases/cedar/">Lean 项目案例</a>。</p>
+        <figure id="figure-2">
+          <h3>同一组授权请求，三个应用的性能区间</h3>
+          <input id="zoom-2" class="zoom" type="checkbox" aria-label="放大图 2">
+          <label for="zoom-2"><span>放大图表</span><span>显示全图</span></label>
+          <div class="chart" role="region" tabindex="0" aria-label="同一组授权请求，三个应用的性能区间，放大后可横向滚动">
+            <svg class="viz svg-interactive" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cedar 相对 OpenFGA 和 OPA Rego 的授权速度倍数区间图">
+                    <!-- Vertical gridlines (0x, 20x, 40x, 60x, 80x) mapped x=180..620 (scale: 1x = 5.5px) -->
+                    <line x1="180" y1="32" x2="180" y2="216" stroke="#111318" stroke-width="1.2"></line>
+                    <line x1="290" y1="32" x2="290" y2="216" stroke="#D5DCE4" stroke-width="1"></line>
+                    <line x1="400" y1="32" x2="400" y2="216" stroke="#D5DCE4" stroke-width="1"></line>
+                    <line x1="510" y1="32" x2="510" y2="216" stroke="#D5DCE4" stroke-width="1"></line>
+                    <line x1="620" y1="32" x2="620" y2="216" stroke="#D5DCE4" stroke-width="1"></line>
+
+                    <!-- X-axis ticks -->
+                    <text x="180" y="240" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#4B5260">0×</text>
+                    <text x="290" y="240" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#4B5260">20×</text>
+                    <text x="400" y="240" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#4B5260">40×</text>
+                    <text x="510" y="240" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#4B5260">60×</text>
+                    <text x="620" y="240" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#4B5260">80×</text>
+                    <text x="400" y="266" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="13" fill="#4B5260">Cedar 授权评估相对加速倍数（三组 OOPSLA 基准测试区间）</text>
+
+                    <!-- Row 1: vs OPA (Rego) 42.8x (x=415.4) to 80.8x (x=624.4) -->
+                    <g class="bar-row">
+                      <title>对比 OPA (Rego)：三组基准测试中 Cedar 速度快 42.8 倍至 80.8 倍</title>
+                      <text x="166" y="84" text-anchor="end" font-family="Inter, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#111318">对比 OPA (Rego)</text>
+                      <rect x="180" y="72" width="235.4" height="16" rx="3" fill="#EBF2FF"></rect>
+                      <rect x="415.4" y="66" width="209" height="28" rx="4" fill="#2563EB"></rect>
+                      <circle cx="415.4" cy="80" r="5" fill="#1E40AF"></circle>
+                      <circle cx="624.4" cy="80" r="5" fill="#1E40AF"></circle>
+                      <text x="520" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#1E40AF">42.8× – 80.8×</text>
+                    </g>
+
+                    <!-- Row 2: vs OpenFGA 28.7x (x=337.85) to 35.2x (x=373.6) -->
+                    <g class="bar-row">
+                      <title>对比 OpenFGA：三组基准测试中 Cedar 速度快 28.7 倍至 35.2 倍</title>
+                      <text x="166" y="164" text-anchor="end" font-family="Inter, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#111318">对比 OpenFGA</text>
+                      <rect x="180" y="152" width="157.85" height="16" rx="3" fill="#E6F4F2"></rect>
+                      <rect x="337.85" y="146" width="35.75" height="28" rx="4" fill="#0F766E"></rect>
+                      <circle cx="337.85" cy="160" r="5" fill="#115E59"></circle>
+                      <circle cx="373.6" cy="160" r="5" fill="#115E59"></circle>
+                      <text x="390" y="165" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#115E59">28.7× – 35.2×</text>
+                    </g>
+                  </svg>
+          </div>
+          <figcaption>图 2　深色线段连接三个应用中最小和最大的加速倍数。浅色部分从零点延伸到下限。</figcaption>
+        </figure>
+        <p>这组数字适合回答一个窄问题。<a href="https://arxiv.org/pdf/2403.04651#page=20">Cedar 论文第 5.2 节</a>让策略和实体常驻内存，对每个数据点生成 200 份数据集，每份测试 500 个请求。Cedar 3.0.1、Rego 0.61.0 和 OpenFGA 提交 <code>bbb4a07</code> 都只计核心授权耗时，排除了策略解析、数据装载和 HTTP 处理。</p>
+        <p>图中区间取自 gdrive、github 和 TinyTodo 三个应用。作者按各输入规模的中位耗时做平均，报告 Cedar 相对 Rego 分别快 60.4、80.8 和 42.8 倍，相对 OpenFGA 分别快 28.7、34.4 和 35.2 倍。换成需要远程查组织关系或提交账本的系统，必须重新测量整条调用链。</p>
+      </section>
+
+      <section id="author">
+        <h2>当 Agent 既调用工具，又参与写策略</h2>
+        <p>假设采购助手把比价任务交给一个子 Agent。比价需要查看报价，提交订单则超出了任务范围。一个有采购权限的用户，对某个工具有权限的主 Agent，再加上一个能访问工具的子 Agent，三者并不能自动组成一条有效委托。</p>
+        <p>一种做法是在网关逐跳核验签发者、接收者、操作、项目、有效期和额度。子任务只能使用父级仍持有且明确下放的能力。即使每次委托的金额都没越界，多个子任务仍可能合计超支，因此所有分支还要共享同一个预算标识。<a href="https://aws.amazon.com/blogs/security/enforce-least-privilege-authorization-in-multi-agent-ai-chains-using-cedar/">AWS 的多 Agent 委托案例</a>展示了如何把能力约束和链路深度写入 Cedar。</p>
+        <p>对使用 MCP 的团队，<a href="https://github.com/agentgateway/agentgateway">agentgateway</a> 这样的开源代理提供了集中检查工具调用的位置。要让这层检查真正有效，后端还要限制绕过网关的直接访问。</p>
+        <p>我会把策略起草交给独立的后台 Agent。它可以读 Schema、改规则、提交测试和解释差异。执行业务的 Agent 只有调用权，不能给自己扩大权限。发布凭据由另一套审批流程持有。</p>
+        <figure id="figure-3">
+          <h3>策略起草、反例反馈与审批</h3>
+          <input id="zoom-3" class="zoom" type="checkbox" aria-label="放大图 3">
+          <label for="zoom-3"><span>放大图表</span><span>显示全图</span></label>
+          <div class="chart" role="region" tabindex="0" aria-label="策略起草、反例反馈与审批，放大后可横向滚动">
+            <svg class="viz svg-interactive" viewBox="0 0 700 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI Agent 编写与优化 Cedar 策略的四步闭环流程图">
+                    <defs>
+                      <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                        <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#2D333E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </marker>
+                      <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                        <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </marker>
+                    </defs>
+
+                    <!-- Forward arrows -->
+                    <line x1="158" y1="68" x2="184" y2="68" stroke="#2D333E" stroke-width="1.5" marker-end="url(#arrow-loop)"></line>
+                    <line x1="336" y1="68" x2="362" y2="68" stroke="#2D333E" stroke-width="1.5" marker-end="url(#arrow-loop)"></line>
+                    <line x1="518" y1="68" x2="544" y2="68" stroke="#2D333E" stroke-width="1.5" marker-end="url(#arrow-loop)"></line>
+
+                    <!-- Feedback return path from Step 3 back to Step 2 -->
+                    <path d="M 440 108 L 440 162 Q 440 176 426 176 L 274 176 Q 260 176 260 162 L 260 112" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-teal)"></path>
+                    <rect x="278" y="162" width="144" height="26" rx="13" fill="#E6F4F2" stroke="none"></rect>
+                    <text x="350" y="179" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" font-weight="600" fill="#115E59">报错与 CVC5 反例回传</text>
+
+                    <!-- Step 1 -->
+                    <g class="hover-node">
+                      <title>输入自然语言业务需求、存量策略集以及完整的 Cedar Schema</title>
+                      <rect x="12" y="30" width="146" height="76" rx="12" fill="#F4F6F9" stroke="#C5CED8" stroke-width="1.2"></rect>
+                      <text x="85" y="61" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#111318">需求与存量策略</text>
+                      <text x="85" y="83" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#4B5260">自然语言 + Schema</text>
+                    </g>
+
+                    <!-- Step 2 -->
+                    <g class="hover-node">
+                      <title>独立的后台 Policy Agent 起草新策略或合并冗余规则，不具备直接发布权限</title>
+                      <rect x="188" y="30" width="148" height="76" rx="12" fill="#F4F6F9" stroke="#C5CED8" stroke-width="1.2"></rect>
+                      <text x="262" y="61" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#111318">Policy Agent</text>
+                      <text x="262" y="83" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#4B5260">起草与重构策略</text>
+                    </g>
+
+                    <!-- Step 3 (Focal) -->
+                    <g class="hover-node">
+                      <title>依次运行静态类型校验与 SymCC 等价性/权限扩张证明，如有反例则交回起草者</title>
+                      <rect x="366" y="30" width="152" height="76" rx="12" fill="#EBF2FF" stroke="#2563EB" stroke-width="1.6"></rect>
+                      <text x="442" y="61" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="14.5" font-weight="700" fill="#1E40AF">Validator + SymCC</text>
+                      <text x="442" y="83" text-anchor="middle" font-family="Inter, Noto Sans SC, sans-serif" font-size="12.5" fill="#1E40AF">类型与数学等价证明</text>
+                    </g>
+
+                    <!-- Step 4 -->
+                    <g class="hover-node">
+                      <title>生成权限变更 Diff 交由人工审批，并可先在 LOG_ONLY 灰度模式观测真实流量</title>
+                      <rect x="548" y="30" width="140" height="76" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"></rect>
+                      <text x="618" y="61" text-anchor="middle" font-family="Space Grotesk, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#115E59">审批与灰度生效</text>
+                      <text x="618" y="83" text-anchor="middle" font-family="JetBrains Mono, Noto Sans SC, sans-serif" font-size="11" fill="#115E59">Diff 审查 · LOG_ONLY</text>
+                    </g>
+                  </svg>
+          </div>
+          <figcaption>图 3　失败的校验和具体反例可以退回起草环节。发布权限独立于写策略的 Agent。</figcaption>
+        </figure>
+        <p>一项实际的变更可以这样审。有人把“仅采购组可下单”改成“项目成员可下单”。两份策略都能通过类型检查。若项目还有只负责核对发票的财务人员，分析器找到的反例就是<strong>一个属于项目、却不属于采购组的成员</strong>。这条具体请求比“权限可能扩大”更容易交给业务负责人判断。</p>
+        <p>纯重构可以要求允许集合相同。收紧权限时应检查新集合是否包含在旧集合内，再看丢失的授权是否符合预期。求解器超时或策略超出支持范围时，结论应保留为未知。进入灰度阶段后，<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-test-a-policy.html">AgentCore 的单策略 LOG_ONLY 模式</a>可记录候选策略对真实流量的判断，原有生效规则继续执法。这是网关的运行模式，Cedar 语言本身不负责灰度部署。</p>
+      </section>
+
+      <section id="codel">
+        <h2>把同一笔采购交给 Codel</h2>
+        <p>我在做的 <a href="https://github.com/corintai/Codel">Codel（Corint Decision Language）</a>用 YAML 声明决策，由 Rust 引擎执行。这次比较最想检验的是，除了在条件里多写几个字段，它究竟把哪些原本散落在应用里的工作收进了语言？</p>
+        <p>先看<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/examples/agent-governance/purchase-budget/connected/registry.yaml">采购样例</a>。Registry 把 <code>purchase.submit</code> 路由到 Pipeline。Rule 检查授权范围、金额、供应商名单和预算余额。通过后，Pipeline 决定是否暂存一次预留，再按顺序选中第一条满足条件的决策。这个例子可以直接调用 Rule，评分场景则可以通过 Ruleset 合并多条规则。</p>
+        <p>回到“白名单与收款账号变更同时命中”的例子。Codel 的 <a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/spec/0.1/ruleset.md">Ruleset</a> 在 ALL 模式下逐条评估，再按有序结论选取信号。可以把复核条件放在放行条件前。VETO 模式一旦命中就给出 DECLINE 信号，适合硬性拦截。最终对外给出哪一种业务决定，由 Pipeline 决定。</p>
+        <p>样例从可信调用方接收 <code>scope_valid</code> 和 <code>confirmed</code>。前文 Cedar 的结果可以作为前者的依据。后者必须绑定具体项目、供应商、金额和订单，防止一次确认被移用到另一笔采购。这是本文设计的衔接方式，两套样例分别运行。</p>
+        <div class="experiment" id="experiment">
+          <h3>两笔订单争用最后的 1,500 元</h3>
+          <p>总预算 5,000 元，已花 3,200 元，已有 300 元预留。单笔超过 1,000 元需要确认。金额从分换算为元。</p>
+          <div class="ledger" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="legend"><span>已花 3,200</span><span>预留 300</span><span>可用 1,500</span></div>
+          <p class="hint">选择一次独立测试，查看输入、结果与状态变化。</p>
+          <h4>公开样例</h4>
+          <details name="purchase" open>
+            <summary><span>1,500 元 · 已确认</span><b class="approve">APPROVE</b></summary>
+            <p>满足范围、名单、余额与确认条件。预留从 300 元增至 1,800 元，返回提交采购的动作意图。</p>
+            <code>FUNDS_RESERVED → SUBMIT_PURCHASE</code>
+          </details>
+          <details name="purchase">
+            <summary><span>1,500 元 · 等待确认</span><b class="hold">HOLD</b></summary>
+            <p>资格检查通过，但金额超过 1,000 元且尚未确认。要求用户确认，保留原有的 300 元预留。</p>
+            <code>PURCHASE_CONFIRMATION_REQUIRED → REQUEST_USER_CONFIRMATION</code>
+          </details>
+          <details name="purchase">
+            <summary><span>1,500.01 元 · 超出一分</span><b class="decline">DECLINE</b></summary>
+            <p>即使已经确认，采购金额仍比可用额度多一分。没有提交预留。</p>
+            <code>PURCHASE_CHECK_FAILED</code>
+          </details>
+          <details name="purchase">
+            <summary><span>1,500 元 · 有人先提交</span><b class="error">ERROR</b></summary>
+            <p>条件均满足，但在提交时观察到版本冲突。本次写入未生效，不返回业务决定或下单动作。</p>
+            <code>E_STATE_CONFLICT</code>
+          </details>
+          <details name="purchase">
+            <summary><span>委托范围无效</span><b class="decline">DECLINE</b></summary>
+            <p>在第一项检查就停止。没有查询名单，也没有读取预算。</p>
+            <code>PURCHASE_CHECK_FAILED</code>
+          </details>
+          <details name="purchase">
+            <summary><span>找不到预算账本</span><b class="decline">DECLINE</b></summary>
+            <p>名单通过，但没有查到预算记录。不能把缺失的预留金额当成零。</p>
+            <code>PURCHASE_CHECK_FAILED</code>
+          </details>
+          <h4>本地补充</h4>
+          <details name="purchase">
+            <summary><span>1,000 元 · 恰好等于阈值</span><b class="approve">APPROVE</b></summary>
+            <p>金额恰好等于阈值，即使未确认也能通过。预留从 300 元增至 1,300 元。</p>
+            <code>FUNDS_RESERVED → SUBMIT_PURCHASE</code>
+          </details>
+          <details name="purchase">
+            <summary><span>0 元 · 金额无效</span><b class="decline">DECLINE</b></summary>
+            <p>金额必须大于零。没有查询外部资源。</p>
+            <code>PURCHASE_CHECK_FAILED</code>
+          </details>
+          <details name="purchase">
+            <summary><span>供应商不在名单</span><b class="decline">DECLINE</b></summary>
+            <p>名单未命中，跳过预算读取与写入。</p>
+            <code>PURCHASE_CHECK_FAILED</code>
+          </details>
+          <p class="note">以上是样例执行记录。每次都从同一组初始条件出发，切换选项不会累计消费。并发冲突由模拟账本返回，未发送真实订单。</p>
+        </div>
+        <h3>为什么需要把“等待确认”和“提交冲突”分开</h3>
+        <p>假设两个调用都读到了版本 <code>r4</code>，各自都算出可用额度为 1,500 元。第一个请求预留成功，累计预留变成 1,800 元。第二个请求依据旧版本写入时，支持版本检查的存储应当拒绝这次提交。第二次调用得到 <code>E_STATE_CONFLICT</code>，没有业务决定，也没有下单动作。应用需要取回最新状态再判断。</p>
+        <p><code>HOLD</code> 则是一项已经完成的业务决定。引擎可以据此要求用户确认。它在这个样例里不占用额度，关键就在下面这条写入条件。仅在最后把结果改为 HOLD，之前已经暂存的写入仍可能提交。</p>
+        <pre aria-label="Codel 采购预算预留步骤"><code>- id: reserve
+  state: reserved
+  operation: INCREMENT
+  value: ${facts.amount_cents}
+  when: results.check.matched &amp;&amp; (facts.amount_cents &lt;= 100000 || facts.confirmed)
+  next: end</code></pre>
+        <p><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/spec/0.1/state.md">State 规范</a>把原子性限定在一个提供方的写入批次内。这里保护的是预留记录，预算总额和已花金额仍由请求提供。假如已花金额来自另一套滞后的系统，仅校验预留版本仍可能超支。生产账本需要把影响可用余额的更新纳入一致的并发控制。</p>
+        <p>再往后，<code>SUBMIT_PURCHASE</code> 表示要提交采购。外部订单是否成功还需要回执。提交结果未知时要先对账，避免重复预留。预留已成功、下单失败时，需要幂等键、释放或补偿流程。这些责任在账本和订单服务之间。</p>
+        <details>
+          <summary>实验范围、版本与复现方式</summary>
+          <p>在<a href="https://github.com/corintai/Codel/tree/97c8d83163c583dbea3c058c21dd7ed1a3b7956f">公开提交 97c8d83</a>的独立副本运行以下测试。<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/packages/codel-sdk-rust/tests/scenarios.rs">Rust SDK 场景测试</a>遍历 34 个入口，核对预期结果和回放记录。测试通过。采购部分包含基准请求和<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/examples/agent-governance/purchase-budget/connected/fixtures.json">五个变体</a>，外部响应由测试提供。</p>
+          <pre><code>git clone https://github.com/corintai/Codel.git
+cd Codel
+git checkout --detach 97c8d83163c583dbea3c058c21dd7ed1a3b7956f
+cargo test --locked -p codel --test scenarios</code></pre>
+          <p>另用本地开发版 CLI 0.1.2 跑了九个采购样例。前六项与公开样例的业务结果或错误码一致。确认阈值、金额为零和未入选供应商这三项来自本地新增测试。两版策略文件的声明格式有差异，复现公开结果请使用同一提交的策略和 SDK。</p>
+        </details>
+        <h3>换一个领域，决策语言还需要表达什么</h3>
+        <dl class="examples">
+          <div><dt><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/examples/risk/credit-scoring/registry.yaml">信用风险</a></dt><dd>在给定的 24 个月信用记录中，两次逾期计 45 分。使用率从 79.99% 升至 80%，再加 35 分，结果从 REVIEW 变为 DECLINE。审计时要还原每条规则对总分的贡献。</dd></div>
+          <div><dt><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/examples/fraud/transfer-verification/connected/registry.yaml">转账反欺诈</a></dt><dd>只有模型概率落在 [0.80, 0.95) 时才调用身份核验服务。核验不匹配会拒绝，核验服务不可用则转人工。调用的时机与失败处理都影响决策。</dd></div>
+          <div><dt><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/examples/security/data-export/connected/registry.yaml">数据安全</a></dt><dd>输出目标和设备通过检查后再扫描。扫描不完整时 HOLD 并要求重扫，发现敏感信息且缺少安全审批时 REVIEW。空结果与证据不完整要分别建模。</dd></div>
+          <div><dt><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/examples/agent-governance/prompt-injection/connected/registry.yaml">Agent 治理</a></dt><dd>知识摄取先查来源、检查扫描覆盖率，再参考模型概率。即便被批准，也只授予提取数据的用途。文档中的指令不能据此获得工具执行权限。</dd></div>
+        </dl>
+        <p class="note">这些阈值都来自项目演示策略。实际使用时需要根据损失、误拒成本和复核能力重新设定。</p>
+      </section>
+
+      <section id="runtime">
+        <h2>一次决策，时间花在哪里</h2>
+        <p>采购规则本身只有几行。如果每次调用都要查名单、取特征、等模型，性能问题就变成了哪些请求可以同时发出、哪些根本不该发出。<a href="https://share.gemini.google/1srj7BVFSPvX">Codel 架构评审</a>给了一个便于手算的例子。</p>
+        <figure id="figure-4">
+          <h3>四次外部调用的三种排程</h3>
+          <input id="zoom-4" class="zoom" type="checkbox" aria-label="放大图 4">
+          <label for="zoom-4"><span>放大图表</span><span>显示全图</span></label>
+          <div class="chart" role="region" tabindex="0" aria-label="四次外部调用的三种排程，放大后可横向滚动">
+            <svg class="latency-svg" viewBox="0 0 700 300" width="100%" role="img" aria-label="串行求值与显式并发阶段的外部调用端到端延迟对比图">
+                    <!-- Gridlines: x=165 is 0ms, x=605 is 60ms (scale: 440px / 60ms = 7.3333 px/ms) -->
+                    <g stroke="#DCE2EA" stroke-width="1">
+                      <line x1="165" y1="36" x2="165" y2="236" stroke="#0F172A" stroke-width="1.2"></line>
+                      <line x1="311.7" y1="36" x2="311.7" y2="236" stroke-dasharray="3,4"></line>
+                      <line x1="458.3" y1="36" x2="458.3" y2="236" stroke-dasharray="3,4"></line>
+                      <line x1="605" y1="36" x2="605" y2="236" stroke-dasharray="3,4"></line>
+                    </g>
+
+                    <!-- Legend top -->
+                    <g font-family="Noto Sans SC, sans-serif" font-size="13" fill="#334155">
+                      <rect x="165" y="6" width="12" height="12" fill="#475569"></rect>
+                      <text x="183" y="17">List (3ms)</text>
+                      <rect x="268" y="6" width="12" height="12" fill="#1D4ED8"></rect>
+                      <text x="286" y="17">Feature A (12ms)</text>
+                      <rect x="406" y="6" width="12" height="12" fill="#3B82F6"></rect>
+                      <text x="424" y="17">Feature B (14ms)</text>
+                      <rect x="544" y="6" width="12" height="12" fill="#0D9488"></rect>
+                      <text x="562" y="17">Model (25ms)</text>
+                    </g>
+
+                    <!-- Row 1: Pure Serial (3 + 12 + 14 + 25 = 54ms -> 396px) -->
+                    <g class="bar-row">
+                      <text x="153" y="75" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">全部串行执行</text>
+                      <text x="153" y="94" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#475569">Sequential Steps</text>
+
+                      <rect class="seg" x="165" y="56" width="22" height="36" fill="#475569"><title>List 名单服务：3 ms</title></rect>
+                      <rect class="seg" x="187" y="56" width="88" height="36" fill="#1D4ED8"><title>Feature A 特征服务：12 ms</title></rect>
+                      <rect class="seg" x="275" y="56" width="102.7" height="36" fill="#3B82F6"><title>Feature B 特征服务：14 ms</title></rect>
+                      <rect class="seg" x="377.7" y="56" width="183.3" height="36" fill="#0D9488"><title>Model 推理服务：25 ms</title></rect>
+
+                      <text x="571" y="79" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#9A3412">54 ms</text>
+                    </g>
+
+                    <!-- Row 2: Staged Parallel (List 3ms + max(12,14)=14ms + Model 25ms = 42ms -> 308px) -->
+                    <g class="bar-row">
+                      <text x="153" y="143" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">特征并发 + 模型串行</text>
+                      <text x="153" y="162" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#475569">Staged Parallel</text>
+
+                      <rect class="seg" x="165" y="124" width="22" height="36" fill="#475569"><title>Stage 1 List：3 ms</title></rect>
+                      <rect class="seg" x="187" y="124" width="88" height="17" fill="#1D4ED8"><title>Stage 2 并发 Feature A：12 ms</title></rect>
+                      <rect class="seg" x="187" y="143" width="102.7" height="17" fill="#3B82F6"><title>Stage 2 并发 Feature B：14 ms（决定本阶段耗时）</title></rect>
+                      <rect class="seg" x="289.7" y="124" width="183.3" height="36" fill="#0D9488"><title>Stage 3 依赖特征的 Model：25 ms</title></rect>
+
+                      <text x="483" y="147" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#1E3A8A">42 ms (−22%)</text>
+                    </g>
+
+                    <!-- Row 3: Fast Filter + Full Parallel Fetch (List 3ms + max(12,14,25)=25ms = 28ms -> 205.3px) -->
+                    <g class="bar-row">
+                      <text x="153" y="211" text-anchor="end" font-family="Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">名单通过后并发</text>
+                      <text x="153" y="230" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#475569">Parallel Fanout</text>
+
+                      <rect class="seg" x="165" y="192" width="22" height="36" fill="#475569"><title>Stage 1 快速名单拦截：3 ms</title></rect>
+                      <rect class="seg" x="187" y="192" width="88" height="11" fill="#1D4ED8"><title>Stage 2 并发 Feature A：12 ms</title></rect>
+                      <rect class="seg" x="187" y="204.5" width="102.7" height="11" fill="#3B82F6"><title>Stage 2 并发 Feature B：14 ms</title></rect>
+                      <rect class="seg" x="187" y="217" width="183.3" height="11" fill="#0D9488"><title>Stage 2 并发独立 Model：25 ms（决定总耗时）</title></rect>
+
+                      <text x="381" y="215" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#115E59">28 ms (−48%)</text>
+                    </g>
+
+                    <!-- X Axis Labels -->
+                    <g font-family="JetBrains Mono, monospace" font-size="13" fill="#475569" text-anchor="middle">
+                      <text x="165" y="258">0 ms</text>
+                      <text x="311.7" y="258">20 ms</text>
+                      <text x="458.3" y="258">40 ms</text>
+                      <text x="605" y="258">60 ms</text>
+                    </g>
+                    <text x="385" y="286" text-anchor="middle" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#475569">单次决策外部 I/O 累计耗时（毫秒，不含微秒级 CPU 表达式求值）</text>
+                  </svg>
+          </div>
+          <figcaption>图 4　示意计算。名单、两项特征和模型分别耗时 3、12、14 和 25 毫秒。三种排程均先查名单。</figcaption>
+        </figure>
+        <p>名单先查 3 毫秒，命中就结束。通过后，若模型必须等待两个特征，最快的示意路径是 3 + max(12, 14) + 25 = 42 毫秒。只有模型与两项特征都相互独立，才得到 3 + max(12, 14, 25) = 28 毫秒。这些常数没有分布、排队时间和失败重试，无法推出线上 P99。</p>
+        <p>这张图还隐含了一个权限问题。如果名单命中后不应再把客户资料发给模型，提前并发会让本该跳过的数据传输真实发生。优化前，先在策略上标明依赖和允许调用的条件。</p>
+        <figure>
+          <h3>让宿主处理 I/O，让引擎保留决策进度</h3>
+          <a class="architecture" href="sans-io.jpg" aria-label="打开完整 Sans-IO 架构原图"><img src="sans-io.jpg" loading="lazy" width="2720" height="1530" alt="YAML DSL 经静态编译进入 Sans-IO 引擎。引擎暂停并向异步宿主交出请求，收到响应后恢复，生成决策和回放记录。"></a>
+          <figcaption>图 5　Codel 架构评审中的 Sans-IO 设计示意，点击可查看原图。图中展示宿主驱动路径，Codel 也提供内嵌运行时。</figcaption>
+        </figure>
+        <h3>回到仓库核对原报告的版本差异</h3>
+        <p>原评审引用了 Spec 0.2，并把并发、可恢复执行与历史比较列为待办。本文以可定位的<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/version.json">公开版本 0.1.2</a>为准。两份材料描述的版本有出入，不能用原评审推断公开实现的现状。</p>
+        <ul class="corrections">
+          <li><strong>资源与编译。</strong><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/spec/0.1/overall.md">Spec 0.1</a>列出 Feature、List、Service、Model、State 和 Graph 六种外部资源。内容扫描可由服务和模型组合。编译器检查跨文件引用、类型、作用域和控制流，业务规则是否合理仍需另行验证。</li>
+          <li><strong>并行与恢复。</strong><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/spec/0.1/pipeline.md#25-parallel-reads">parallel</a> 可显式声明 2 至 8 个相互独立的只读 Service GET。宿主可重叠执行，结果按声明顺序处理。<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/packages/codel-ffi/README.md">C ABI</a> 保留同步接口，也支持由宿主用 <code>start</code> 和 <code>resume</code> 接续求值。上图的特征和模型不能直接作为任意并行成员填入。</li>
+          <li><strong>容错与表达。</strong><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/spec/0.1/service.md#selective-fallback">Service</a> 已支持按超时、传输错误等类别选择降级值，响应映射可取数组元素。<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/spec/0.1/table.md">Table</a> 可以表达按列匹配的有序决策表。风险团队仍需决定哪些失败必须中止、哪些可以转人工。</li>
+          <li><strong>离线比较。</strong><a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/packages/codel-cli/README.md#compare-historical-records-offline">codel diff</a> 使用历史事实、时间和已有观测比较两版策略。如果新策略要查原记录里不存在的名单，就缺少比较依据。报告应单列不可比的样本，不能把它们算成“决策没有变化”。</li>
+        </ul>
+      </section>
+
+      <section id="choice">
+        <h2>最后，Codel 适合放在哪一层</h2>
+        <p>如果今天要为一家企业搭采购系统，我会先看它已经有了什么。把关系、授权、风控和交易一致性全放进一份策略，容易让每个团队都以为另一方已经检查过了。</p>
+        <div class="wide">
+          <table>
+            <caption>用同一笔采购比较各方案与 Codel 的边界</caption>
+            <thead><tr><th>对照方案</th><th>优先交给它的问题</th><th>Codel 可以接手的工作</th></tr></thead>
+            <tbody>
+              <tr><th>CEL / 脚本</th><td>宿主已有数据和流程，只需可配置地计算阈值或自定义逻辑。</td><td>把外部读取、短路顺序、错误分支和输出结构一起交给策略审阅。简单条件没必要迁移。</td></tr>
+              <tr><th>OpenFGA</th><td>从用户、团队、组织和项目关系推导继承来的权限。</td><td>消费已验证的权限。Graph 可计算限定跳数的关联实体数量，适合团伙风险信号，不能直接替代授权关系模型。</td></tr>
+              <tr><th>Cedar</th><td>界定谁能发起调用，检查禁止规则和策略变更是否扩大允许集合。</td><td>处理确认、风险证据和预算提交，返回原因及动作。回放可验证已记录的请求，无法证明所有可能请求都保持等价。</td></tr>
+              <tr><th>OPA / Regorus</th><td>跨服务统一判定结构化策略，已有 Rego 资产与测试体系。</td><td>用约定好的 Rule、Ruleset、Pipeline、State 语义统一风险决策。代价是团队要适配专用资源、绑定及记录格式。</td></tr>
+              <tr><th>GoRules ZEN</th><td>业务人员以决策表和图为主，频繁审阅费率、额度和审批组合。</td><td>把规则、决策表、外部证据和写入条件放进 Git 一起审查。若可视化编辑是首要诉求，先验证运营团队能否有效参与。</td></tr>
+              <tr><th>检测与 Agent 网关</th><td>观察运行时事件、验证调用身份、拦截工具请求、控制模型输入输出。</td><td>依据上游证据返回批准、拒绝、等待或复核。网关和工具服务仍要强制执行，账本仍要承担并发一致性。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>对 Codel，我会优先做两项验证。第一项是让两个真实客户端竞争同一个预算版本，再模拟提交超时和重复投递，核对最终账本、订单和动作日志能否一一对应。第二项是在同一批历史请求上变更外部特征，同时报告可比覆盖率、决策变化和人工复核量。前者检验钱会不会多花，后者检验策略改动能否被可靠评估。</p>
+        <blockquote>回到那两张订单。授权系统要能说清两个 Agent各自代表谁。决策系统要能解释为什么只预留了一笔。订单系统还要拿出一张、也只有一张成功回执。</blockquote>
+      </section>
+      <footer>
+        <h2>材料与复现说明</h2>
+        <p>资料截至 2026 年 12 月 17 日。本文由 Codel 作者基于两份 Gemini 报告整理，选型判断包含作者对自己项目的评估。文中演示使用合成请求和模拟外部服务。</p>
+        <ul>
+          <li><a href="https://share.gemini.google/1srj7BVFSPvX">Codel 架构评审与 Rust 决策引擎比较</a>提供图 4、图 5。<a href="https://share.gemini.google/UsoQlYg5cc1Q">AWS Cedar 授权与形式化验证</a>提供图 1 至图 3。图中文字按核实后的版本和适用范围调整。</li>
+          <li>Cedar 的<a href="https://docs.cedarpolicy.com/policies/validation.html">策略验证</a>、<a href="https://docs.cedarpolicy.com/auth/authorization.html">授权语义</a>、<a href="https://cdn.amazon.science/d3/86/99db1aa142ffb6981d86dc849e4c/how-we-built-cedar-a-verification-guided-approach.pdf">验证驱动开发论文</a>和<a href="https://arxiv.org/abs/2403.04651">授权性能论文</a>。图 2 引用作者实验，本文未复测吞吐量。</li>
+          <li>Codel 的<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/docs/architecture.md">执行架构</a>、<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/examples/README.md">四领域示例</a>和<a href="https://github.com/corintai/Codel/blob/97c8d83163c583dbea3c058c21dd7ed1a3b7956f/spec/0.1/overall.md">语言规范</a>均链接到同一提交。仓库测试验证样例和回放，未连接真实供应商或资金系统。</li>
+        </ul>
+        <div class="back"><a href="/research/">← 研究目录</a><a href="#top">回到顶部 ↑</a></div>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
